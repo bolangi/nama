@@ -2,7 +2,7 @@ package ::TrackIO;
 use Role::Tiny;
 use v5.36;
 our $VERSION = 1.0;
-use ::Globals qw(REC PLAY MON OFF $this_engine %tn %bn $mode $config $jack $text);
+use ::Globals qw(REC PLAY MON OFF $this_engine %tn %bn $mode $config $jack $text $project);
 use Path::Tiny qw(path);
 use File::Copy qw(copy);
 use ::Util qw(dest_string dest_type join_path freq);
@@ -354,48 +354,56 @@ sub inserts {  [  # return array ref
 sub soundcard_channel { $_[0] // 1 }
 
 
-sub import_audio  { 
-	my $track = shift;
-	::throw($track->name.": Cannot import audio to system track"), 
-		return if ! $track->is_user_track;
-	my ($path, $frequency) = @_; 
-	$path = ::expand_tilde($path);
-	my $version  = $track->last + 1;
-	if ( ! -r $path ){
-		::throw("$path: non-existent or unreadable file. No action.\n");
-		return;
-	}
-	my ($depth,$width,$freq) = split ',', ::wav_format($path);
-	::notify("format: ", ::wav_format($path));
-	unless (defined $width and $width =~ /\A[1-9][0-9]*\z/) {
-		::throw("Cannot detect channel count of $path. Skipping.");
-		return;
-	}
-	$frequency ||= $freq;
-	if ( ! $frequency ){
-		::throw("Cannot detect sample rate of $path. Skipping.",
-		"Maybe 'import_audio <path> <frequency>' will help.");
-		return 
-	}
-	my $desired_frequency = freq( $config->{raw_to_disk_format} );
-	my $destination = join_path(::this_wav_dir(),$track->name."_$version.wav");
-	if ( $frequency == $desired_frequency and $path =~ /.wav$/i){
-		::notify("copying $path to $destination");
-		copy($path, $destination) or die "copy failed: $!";
-	} else {	
-		my $format = ::signal_format($config->{raw_to_disk_format}, $width);
-		::notify("importing $path as $destination, converting to $format");
-		::teardown_engine();
-		my $ecs = qq(-f:$format -i:resample-hq,$frequency,"$path" -o:$destination);
-		my $path = join_path(::project_dir(),"convert.ecs");
-		path($path)->spew_utf8($ecs);
-		::load_ecs($path) or ::throw("$path: load failed, aborting"), return;
-		::ecasound_iam('start');
-		::sleeper(0.2); 
-		sleep 1 while $this_engine->running();
-	} 
+sub import_audio {
+	my ($track, $source) = @_;
+	::throw("Cannot import audio to system track"), return
+		unless $track->is_user_track;
+
+	$source = path(::expand_tilde($source))->absolute->stringify;
+	::throw("$source: nonexistent or unreadable file"), return
+		unless -f $source and -r $source;
+
+	my %codec = (
+		u8     => 'pcm_u8',
+		s16_le => 'pcm_s16le',
+		s24_le => 'pcm_s24le',
+		s32_le => 'pcm_s32le',
+		f32_le => 'pcm_f32le',
+		f64_le => 'pcm_f64le',
+	);
+	my ($sample_format) = split ',', $config->{raw_to_disk_format};
+	my $codec = $codec{$sample_format};
+	::throw("Unsupported import sample format: $sample_format"), return
+		unless $codec;
+
+	my $version = $track->last + 1;
+	my $destination = join_path(
+		::this_wav_dir(), $track->name . "_$version.wav");
+	::throw("$destination already exists"), return if -e $destination;
+
+	require File::Temp;
+	my $temporary = File::Temp->new(
+		DIR => ::this_wav_dir(), SUFFIX => '.wav', UNLINK => 1);
+
+	::notify("Importing $source as $destination");
+	my @command = (
+		'ffmpeg', '-nostdin', '-hide_banner', '-loglevel', 'error',
+		'-y', '-i', $source, '-map', '0:a:0',
+		'-ar', $project->{sample_rate}, '-c:a', $codec,
+		'-f', 'wav', "$temporary",
+	);
+	::throw("Audio import failed: $source"), return
+		if system(@command) != 0;
+	::throw("Imported WAV is empty: $source"), return
+		unless -s "$temporary";
+
+	rename "$temporary", $destination
+		or do { ::throw("Cannot save $destination: $!"); return };
+
+	$track->set(version => $version);
+	::refresh_wav_cache() if $config->{opts}->{R};
 	::Waveform::generate_waveforms($destination);
-	::refresh_wav_cache() if $config->{opts}->{R}; # usually handled by reconfigure_engine() 
+	return 1;
 }
 
 sub port_name { $_[0]->target || $_[0]->name } 

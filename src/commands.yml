@@ -258,16 +258,14 @@ link_track:
 import_audio:
   type: track
   what: |
-    Import a sound file (wav, ogg, mp3, etc.) to the
-    current track, resampling it if necessary. The 
+    Import a sound file from any audio or video format to
+    the current track, resampling it if necessary. The
     imported file is set as current version.
   short: imp import
-  parameters: <string:full_path_to_file> [ <integer:frequency> ]
+  parameters: <string:full_path_to_file>
   example: |
     import /home/samples/bells.flac 
     ! import the file bells.flac to the current track
-    import /home/music/song.mp3 44100 
-    ! import song.mp3, specifying the frequency
 import_midi:
   type: midi
   what: Import a MIDI song file (MIDI tracks only)
