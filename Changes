@@ -30,7 +30,9 @@ Changes to Audio::Nama
     * replace blocking delays with non-blocking event timers
     * setting a track to MON automatically enables Main output bus
     * improvements to track summary display
-    * rewritten logging system with full diagnostics
+    * imports in all formats supported by mpeg, including video files
+    * exports in mp3, ogg, aac, alac, opus, flac or any other format supported by ffmpeg
+    * rewritten logging system
     * documentation updates
     * help system fixes
     * license Nama's own code under the Artistic License 2.0.
