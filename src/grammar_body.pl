@@ -1778,8 +1778,8 @@ exp: /[-+]?\d/
 # seconds: value 's' {$item{value}     }
 
 audio_mode: _audio_mode { ::notify("Entering audio mode"); $::mode->{command_mode} = 'audio' }
-midi_mode:  _midi_mode  { ::notify("Entering MIDI mode" ); $::mode->{command_mode} = 'midi'  }
-rtmidi_mode: _rtmidi_mode { ::notify("Entering RtMidi mode"); $::mode->{command_mode} = 'rtmidi' }
+midi_mode:  _midi_mode  { ::notify("Entering MIDI mode. Type 'audio-mode' (amd) to return to audio mode." ); $::mode->{command_mode} = 'midi'  }
+rtmidi_mode: _rtmidi_mode { ::notify("Entering RtMidi mode. Type 'audio-mode' (amd) to return to audio mode."); $::mode->{command_mode} = 'rtmidi' }
 
 
 # RtMidi uses this entry point in the same parser as Nama's meta rule.
