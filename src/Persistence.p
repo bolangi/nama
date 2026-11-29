@@ -231,6 +231,7 @@ sub restore_state_from_file {
 	####### Backward Compatibility ########
 
 	delete $_->{rw} for	@bus_data;
+	delete $_->{tags} for @marks_data;
 
     # Rename width before reconstructing saved track objects.
     for my $track (@tracks_data) {
