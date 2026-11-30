@@ -272,3 +272,5 @@ $fx_cache->{lv2_register}
 $fx_cache->{preset_register}
 $fx_cache->{ctrl_register}
 $fx_cache->{cop_register}
+
+$midi->{devices}
