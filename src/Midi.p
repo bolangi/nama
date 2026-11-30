@@ -202,8 +202,8 @@ sub setup_midi_devices {
 		for my $i (1..$dev{channels})
 		{
 			my $channel = $i - 1;
-			midish_cmd("if ![iexists $key$i] { inew $key$i {$dev{id} $channel} }") if $dev{io} =~ /r/;
-			midish_cmd("if ![oexists $key$i] { onew $key$i {$dev{id} $channel} }") if $dev{io} =~ /w/;
+			midish_cmd("if ![iexists $key$i] { inew $key$i {$dev{id} $channel}; }") if $dev{io} =~ /r/;
+			midish_cmd("if ![oexists $key$i] { onew $key$i {$dev{id} $channel}; }") if $dev{io} =~ /w/;
 		}
 	}
 }
