@@ -26,7 +26,6 @@ sub initialize_project_repository {
 		git_commit('initialize_repository');
 	} else {
 		init_repo_obj();
-		#git_commit('committing prior changes') if git_diff();
 	}
 }
 sub git_diff { 
@@ -113,10 +112,10 @@ sub command_buffer_contents {
 sub git_commit {
 	logsub((caller(0))[3]);
 	my $commit_message = shift;
-	my @defaults = ($file->state_store, $file->midi_store); 
-	my @files = scalar @_ ? @_ : @defaults;
+	my @files = ($file->state_store);
+	push @files, $file->midi_store if -f $file->midi_store;
+	push @files, $file->tempo_map if -f $file->tempo_map;
 	no warnings 'uninitialized';
-	@files = @defaults if not @files;
 	$commit_message .= command_buffer_contents();
 	$commit_message //= 'empty message';
 	use utf8;

@@ -347,7 +347,7 @@ sub restore_state_from_file {
 		(@project_effect_chain_data, @global_effect_chain_data);
 
 	my $fname = $file->midi_store;
-	midish_cmd(qq<load "$fname">);
+	midish_cmd(qq<load "$fname">) if $config->{use_midi} and -f -s $fname;
 	
 } 
 sub convert_rw {

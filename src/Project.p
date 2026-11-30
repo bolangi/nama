@@ -124,8 +124,6 @@ sub create_project_dirs {
 }
 sub create_file_stubs {
 		path($file->state_store)->spew_utf8("{}\n") unless -e $file->state_store;
-		path($file->midi_store)->spew_utf8("\n") unless -e $file->midi_store;
-#		path($file->tempo_map)->spew_utf8("\n") unless -e $file->tempo_map;
 }
 sub load_project {
 	logsub((caller(0))[3]);
