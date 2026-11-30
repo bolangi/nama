@@ -47,5 +47,6 @@
 	$text->{command_history}
 	$text->{command_index}
 	$this_track_name
+	$midi->{devices}
 );
 

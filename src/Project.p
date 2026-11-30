@@ -115,7 +115,6 @@ sub initialize_project_data {
 	$this_engine->reset_ecasound_selections_cache();
 
 	$text->{command_history} //= [];
-
 }
 
 sub create_project_dirs {
@@ -153,6 +152,14 @@ sub load_project {
 	refresh_wav_cache();
 	initialize_project_repository();
 	restore_state($args{settings}) unless $config->{opts}->{M} ;
+
+	# add new midi devices
+
+	for my $key (keys $config->{devices}->{midi}->%* )
+	{
+		$midi->{devices}->{$key} //= $config->{devices}->{midi}->{$key}
+	}
+
 
 	$config->{opts}->{M} = 0; # enable 
 	
