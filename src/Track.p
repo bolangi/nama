@@ -622,8 +622,10 @@ sub create_midi_version ($track, $n) {
 sub set_version ($track, $n) {
     my $name = $track->name;
     if ($n == 0) {
-        ::notify("$name: following latest version\n");
         $track->set(version => 0);
+		my $pbv = $track->playback_version;
+		my $status = $track->candidate_status;
+        ::notify("$name: selecting latest playback version ($pbv). Current track status: $status");
     } elsif (grep { $n == $_ } $track->versions->@*) {
         ::notify("$name: anchoring version $n\n");
         $track->set(version => $n);

@@ -208,11 +208,12 @@ sub set_version {
 	my ($track, $n) = @_;
 	my $name = $track->name;
 	if ($n == 0){
-		::notify("$name: following bus default");
-		$track->set(version => $n)
+		$track->set(version => 0);
+		my $v = $track->playback_version;	
+		::notify("$name: selecting latest playable version ($v)");
 	} elsif ( grep{ $n == $_ } $track->versions->@* ){
-		::notify("$name: anchoring version $n");
-		$track->set(version => $n)
+		$track->set(version => $n);
+		::notify("$name: selecting playback version $n");
 	} else { 
 		::throw("$name: version $n does not exist, skipping.\n")
 	}
