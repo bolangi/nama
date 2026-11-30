@@ -621,13 +621,13 @@ sub create_midi_version ($track, $n) {
 
 sub set_version ($track, $n) {
     my $name = $track->name;
+	my $status = $track->candidate_status;
     if ($n == 0) {
-        $track->set(version => 0);
-		my $pbv = $track->playback_version;
-		my $status = $track->candidate_status;
-        ::notify("$name: selecting latest playback version ($pbv). Current track status: $status");
+		my $v = $track->last;
+		$track->set( version => $v );
+        ::notify("$name: selecting latest playback version ($v). Current track status: $status");
     } elsif (grep { $n == $_ } $track->versions->@*) {
-        ::notify("$name: anchoring version $n\n");
+        ::notify("$name: selecting version $n. Current track status: $status");
         $track->set(version => $n);
     } else {
         ::throw("$name: version $n does not exist, skipping.\n");
