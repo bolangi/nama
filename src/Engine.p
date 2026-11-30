@@ -195,7 +195,7 @@ sub ecasound_iam{
 				(.+)  # rest of string, message
 				/sx;  # s-flag: . matches newline
 
-if(	! $return_value == 256 ){
+if(	$return_value != 256 ){
 	logit($category,'debug',"Net-ECI bad return value: $return_value (expected 256)");
 
 }
