@@ -1,7 +1,7 @@
 ## -------------- Effects registry ---------------
 
 package ::;
-use v5.36;
+[% qx(cat ./perl_version) %]
 use ::Util qw(round);
 use Path::Tiny qw(path);
 no warnings 'uninitialized';

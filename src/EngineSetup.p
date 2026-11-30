@@ -1,7 +1,8 @@
 # ----------- Engine Setup and Teardown -----------
 
 package ::;
-use v5.36; use Carp;
+[% qx(cat ./perl_version) %]
+use Carp;
 
 sub reconfigure_engine {
 

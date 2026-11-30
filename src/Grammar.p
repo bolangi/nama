@@ -2,7 +2,7 @@
 
 package ::;
 use ::Effect  qw(:all);
-use v5.36;
+[% qx(cat ./perl_version) %]
 use Path::Tiny qw(path);
 use Text::ParseWords qw(parse_line);
 

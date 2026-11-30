@@ -1,7 +1,7 @@
 # ----------- Logging ------------
 
 package ::Log;
-use v5.36;
+[% qx(cat ./perl_version) %]
 our $VERSION = 1.1;
 use Exporter;
 use File::Basename qw(basename);

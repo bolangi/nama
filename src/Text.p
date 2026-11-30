@@ -4,7 +4,7 @@
 # grammar_body.pl with subroutines in Grammar.p
 
 package ::Text;
-use v5.36;
+[% qx(cat ./perl_version) %]
 no warnings 'uninitialized';
 
 our @ISA = '::';

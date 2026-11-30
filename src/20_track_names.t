@@ -1,4 +1,4 @@
-use v5.36;
+[% qx(cat ./perl_version) %]
 use Test::More;
 use FindBin;
 our (%tn, $text, $mastering, @errors);

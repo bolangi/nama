@@ -9,7 +9,7 @@
 
 package ::;
 
-use v5.36;
+[% qx(cat ./perl_version) %]
 no warnings 'uninitialized';
 use Path::Tiny qw(path);
 

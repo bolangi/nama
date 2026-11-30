@@ -1,5 +1,5 @@
 package ::TrackEffect;
-use v5.36;
+[% qx(cat ./perl_version) %]
 our $VERSION = 1.0;
 use Role::Tiny;
 use ::Effect qw(fxn);

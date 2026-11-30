@@ -1,5 +1,5 @@
 package ::Assign;
-use v5.36;
+[% qx(cat ./perl_version) %]
 our $VERSION = 1.0;
 use feature 'state';
 use strict;

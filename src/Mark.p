@@ -2,7 +2,7 @@
 # ----------- Mark ------------
 {
 package ::Mark;
-use v5.36;
+[% qx(cat ./perl_version) %]
 our $VERSION = 1.0;
 use Carp qw(croak carp);
 use warnings;
@@ -190,7 +190,7 @@ sub adjusted_time_from_tag {
 # ---------- Mark and jump routines --------
 {
 package ::;
-use v5.36;
+[% qx(cat ./perl_version) %]
 use ::Globals qw(:all);
 
 # All interfaces mutate the same mark objects and notify the same UI hook.
@@ -460,7 +460,7 @@ sub time {
 }
 
 { package ::ClipMark;
-use v5.36;
+[% qx(cat ./perl_version) %]
 our $VERSION = 1.0;
 our @ISA = '::Mark';
 use ::Object qw( clip_index clip_name clip_endpoint );
@@ -477,7 +477,7 @@ sub name ($self) {
 { package ::TempoMark;
 
 	our $VERSION = 1.0;
-	use v5.36;
+	[% qx(cat ./perl_version) %]
 	our @ISA = '::Mark';
 	use ::Object qw( 
 					 name 

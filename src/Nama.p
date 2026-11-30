@@ -1,6 +1,6 @@
 package ::;
 our $VERSION = "2.000";
-use v5.36;
+[% qx(cat ./perl_version) %]
 #use Carp::Always;
 no warnings qw(uninitialized syntax);
 

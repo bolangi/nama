@@ -1,7 +1,7 @@
 # ------------- Mute and Solo routines -----------
 
 package ::;
-use v5.36;
+[% qx(cat ./perl_version) %]
 
 sub mute {
 	return if $config->{opts}->{F};

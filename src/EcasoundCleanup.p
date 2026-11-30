@@ -1,7 +1,7 @@
 # ----------- Ecasound cleanup (post-recording) -----------
 package ::EcasoundCleanup;
 use Role::Tiny;
-use v5.36;
+[% qx(cat ./perl_version) %]
 our $VERSION = 1.0;
 sub cleanup ($self) {
 	::rec_cleanup();
@@ -9,7 +9,7 @@ sub cleanup ($self) {
 
 
 package ::;
-use v5.36;
+[% qx(cat ./perl_version) %]
 use Path::Tiny qw(path);
 use File::Spec::Functions qw(splitpath);
 use ::Globals qw(:all);

@@ -3,7 +3,7 @@
 # operate on a list of tracks 
 
 package ::;
-use v5.36;
+[% qx(cat ./perl_version) %]
 
 sub is_bunch {
 	my $name = shift;

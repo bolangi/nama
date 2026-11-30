@@ -1,5 +1,5 @@
 use Test2::Bundle::More;
-use v5.36;
+[% qx(cat ./perl_version) %]
 use ::Mark;
 $ENV{NAMA_VERBOSE_TEST_OUTPUT} and diag ("TESTING $0\n");
 my $mark  = ::Mark->new( name => 'thebeginning');

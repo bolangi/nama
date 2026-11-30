@@ -1,5 +1,5 @@
 package ::;
-use v5.36;
+[% qx(cat ./perl_version) %]
 use Path::Tiny qw(path);
 
 # Validate new names here so GUI, grammar and programmatic creation agree.

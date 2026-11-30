@@ -1,7 +1,7 @@
 # ---------------- User Customization ---------------
 
 package ::;
-use v5.36;
+[% qx(cat ./perl_version) %]
 
 sub setup_user_customization {
 	my $filename = $file->user_customization();

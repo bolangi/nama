@@ -1,7 +1,7 @@
 # ----------- Modes: mastering, preview, doodle ---------
 
 package ::;
-use v5.36;
+[% qx(cat ./perl_version) %]
 {
 sub set_preview_mode {
 

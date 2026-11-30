@@ -1,7 +1,7 @@
 # ----------- Terminal related subroutines ---------
 
 package ::;
-use v5.36;
+[% qx(cat ./perl_version) %]
 no warnings 'uninitialized';
 use Carp;
 use ::Globals qw(:singletons $this_bus $this_track $text);
@@ -1118,7 +1118,7 @@ sub beep {
 	}
 	system($cmd);
 }
-use v5.36;
+[% qx(cat ./perl_version) %]
 
 # A Scroller item has no window of its own, so it cannot
 # directly contain the command Entry widget.  This one-line

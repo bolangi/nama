@@ -1,7 +1,7 @@
 # --------- Command line options ----------
 
 package ::;
-use v5.36;
+[% qx(cat ./perl_version) %]
 
 sub process_command_line_options {
 

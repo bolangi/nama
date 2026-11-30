@@ -1,4 +1,4 @@
-use v5.36;
+[% qx(cat ./perl_version) %]
 use Test::More;
 use FindBin;
 our ($clip_prompt_active, $ui, @created, @validated, $ended, $started, $opening);

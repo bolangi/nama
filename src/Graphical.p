@@ -1,7 +1,7 @@
 # ------------ Graphical User Interface ------------
 
 package ::Graphical;  ## gui routines
-use v5.36;
+[% qx(cat ./perl_version) %]
 our $VERSION = 1.071;
 use ::Globals qw($text);
 

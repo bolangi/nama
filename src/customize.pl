@@ -8,7 +8,7 @@
 #
 #     perl -I ~/build/nama/lib customize.pl
 
-use v5.36;
+[% qx(cat ./perl_version) %]
 use Audio::Nama::Globals qw(:all);
 
 my @user_customization = (

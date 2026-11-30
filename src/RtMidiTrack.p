@@ -18,7 +18,7 @@
 
 package ::RtMidiTrack;
 
-use v5.36;
+[% qx(cat ./perl_version) %]
 use File::Path qw(make_path);
 use JSON::PP ();
 use List::Util qw(max);

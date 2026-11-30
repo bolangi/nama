@@ -1,6 +1,6 @@
 # -------- CacheTrack ------
 package ::;
-use v5.36;
+[% qx(cat ./perl_version) %]
 use Storable 'dclone';
 use Try::Tiny;
 use ::Globals qw(:all);

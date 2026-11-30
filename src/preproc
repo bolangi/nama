@@ -15,7 +15,7 @@
 # qw( :: ::main main:: ) # SKIP_PREPROC # directive
 #
 
-use v5.38;
+use v5.34;
 use Text::Template;
 use Getopt::Std;
 use Path::Tiny;

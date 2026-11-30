@@ -1,4 +1,4 @@
-use v5.36;
+[% qx(cat ./perl_version) %]
 use Test::More;
 
 # IO's diagnostics normally come from the main Nama package. Loading just

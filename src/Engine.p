@@ -1,7 +1,7 @@
 {
 package ::Engine;
 our $VERSION = 1.0;
-use v5.36;
+[% qx(cat ./perl_version) %]
 use Carp qw(croak);
 our @ISA;
 our %by_name;
@@ -125,7 +125,7 @@ sub sync_action {
 {
 package ::NetEngine;
 our $VERSION = 1.0;
-use v5.36;
+[% qx(cat ./perl_version) %]
 use ::Log qw(logit);
 use ::Globals qw(%en $config);
 use Carp qw(carp);
@@ -288,7 +288,7 @@ sub configure {
 {
 package ::LibEngine;
 our $VERSION = 1.0;
-use v5.36;
+[% qx(cat ./perl_version) %]
 use ::Log qw(logit);
 our @ISA = '::Engine';
 use Role::Tiny::With;
@@ -320,7 +320,7 @@ sub configure { ::NetEngine::configure(@_) }
 } # end package
 { 
 package ::MidiEngine;
-use v5.36;
+[% qx(cat ./perl_version) %]
 use SUPER;
 use ::Globals qw($config %tn);
 our $VERSION = 1.0;

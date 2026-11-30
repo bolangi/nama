@@ -7,7 +7,7 @@
 
 {
 package ::EffectChain;
-use v5.36;
+[% qx(cat ./perl_version) %]
 use Data::Dumper::Concise;
 use Carp qw(croak);
 use Exporter qw(import);

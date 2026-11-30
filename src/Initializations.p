@@ -6,7 +6,8 @@
 #
 
 package ::;
-use v5.36; use Carp;
+[% qx(cat ./perl_version) %]
+use Carp;
 use vars '$VERSION';
 use Socket qw(getnameinfo NI_NUMERICHOST) ;
 use ::Util qw(timer start_event stop_event);
@@ -201,7 +202,7 @@ sub definitions {
 
 	{ package ::Config;
 	use ::Globals qw($config);
-	use v5.36;
+	[% qx(cat ./perl_version) %]
 	our @ISA = '::Object'; #  for ->dump and ->as_hash methods
 
 	sub serialize_formats { split " ", $_[0]->{serialize_formats} }

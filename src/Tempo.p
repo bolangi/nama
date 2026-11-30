@@ -2,7 +2,7 @@
 # routines for reading tempo map are in the root namespace
 {
 package ::Tempo::Chunk;
-use v5.36;
+[% qx(cat ./perl_version) %]
 our $VERSION = 1.0;
 use ::Globals qw($config);
 use ::Object qw( label bars meter tempo tick index);
@@ -144,7 +144,7 @@ sub ticks_per_note ($self) {
 }
 {
 package ::Tempo::Bar;
-use v5.36;
+[% qx(cat ./perl_version) %]
 use ::Object qw(chunk index);
 
 sub new ($class, %args) {
@@ -171,7 +171,7 @@ sub beat ($self, $beat_index) {
 
 {
 package ::Tempo::Beat;
-use v5.36;
+[% qx(cat ./perl_version) %]
 use ::Object qw(bar index);
 
 sub new ($class, %args) {
@@ -198,7 +198,7 @@ sub tick ($self, $tick_index) {
 
 {
 package ::Tempo::Tick;
-use v5.36;
+[% qx(cat ./perl_version) %]
 use ::Object qw(beat index);
 
 sub new ($class, %args) {
@@ -224,7 +224,7 @@ sub start_pos ($self) {
 }
 
 package ::;
-use v5.36;
+[% qx(cat ./perl_version) %]
 use Data::Dumper::Concise;
 use ::Log qw(logsub logpkg);
 use ::Util qw(strip_comments);

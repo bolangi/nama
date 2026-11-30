@@ -1,6 +1,6 @@
 package ::EcasoundSetup;
 use Role::Tiny;
-use v5.36;
+[% qx(cat ./perl_version) %]
 our $VERSION = 1.0;
 sub setup { 
 	package ::;
@@ -43,7 +43,7 @@ sub setup {
 ### legacy ecasound support routines in root namespace 
 
 package ::;
-use v5.36;
+[% qx(cat ./perl_version) %]
 no warnings 'uninitialized';
 sub find_duplicate_inputs { # in Main bus only
 

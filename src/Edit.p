@@ -8,7 +8,7 @@ use ::Globals qw($config REC PLAY);
 #  -  edit name (i.e. sax-v1) used as key in %by_name
 #
 
-use v5.36;
+[% qx(cat ./perl_version) %]
 our $VERSION = 1.0;
 use Carp qw(confess croak);
 no warnings qw(uninitialized);
@@ -238,7 +238,8 @@ sub edit_track 		{ $::tn{$_[0]->edit_name} }             # in version_bus
 # -------- Edit routines; Main Namespace ------
 {
 package ::;
-use v5.36; use Carp;
+[% qx(cat ./perl_version) %]
+use Carp;
 use ::TimelineAdjustment qw(timeline_adjustment);
 use Path::Tiny qw(path);
 no warnings 'uninitialized';
