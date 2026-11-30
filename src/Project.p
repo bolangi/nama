@@ -153,7 +153,7 @@ sub load_project {
 	cache_wav_info();
 	refresh_wav_cache();
 	initialize_project_repository();
-	clear_midi_state();
+	clear_midi_state() if $config->{use_midi};
 	restore_state($args{settings}) unless $config->{opts}->{M} ;
 	setup_midi_devices() if $config->{use_midi};
 	$config->{opts}->{M} = 0; # enable 

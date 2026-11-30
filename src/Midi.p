@@ -181,7 +181,7 @@ sub setup_midi_devices {
 
 	# add any new devices
 
-	$midi->{devices} = {};
+	$midi->{devices} //= {};
 
 	for my $key (keys $config->{devices}->{midi}->%* )
 	{
