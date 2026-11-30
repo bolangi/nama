@@ -1,7 +1,7 @@
 # ------------ Set region for current track ----------
 
 package ::;
-use v5.36;
+[% qx(cat ./perl_version) %]
 use Carp;
 
 sub set_region {

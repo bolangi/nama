@@ -1,4 +1,4 @@
-use v5.36;
+[% qx(cat ./perl_version) %]
 use Test::More;
 use FindBin;
 our ($setup, $this_track, $this_engine, $this_edit, $ui, $time, $running, $stops, $starts, @messages, %tn);

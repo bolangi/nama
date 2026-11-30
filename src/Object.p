@@ -1,5 +1,5 @@
 package ::Object;
-use v5.36;
+[% qx(cat ./perl_version) %]
 our $VERSION = 1.05;
 use Carp qw(croak);
 use Data::Dumper::Concise;

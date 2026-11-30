@@ -1,5 +1,5 @@
 package ::Globals;
-use v5.36;
+[% qx(cat ./perl_version) %]
 our $VERSION = 1.0;
 
 # set aliases for common indices

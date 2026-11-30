@@ -1,5 +1,5 @@
 package ::;
-use v5.36;
+[% qx(cat ./perl_version) %]
 
 sub check_level {
 

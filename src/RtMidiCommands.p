@@ -1,6 +1,6 @@
 package ::;
 
-use v5.36;
+[% qx(cat ./perl_version) %]
 use List::Util qw(max);
 use ::Globals qw(:all);
 

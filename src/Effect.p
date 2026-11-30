@@ -1,6 +1,6 @@
 { 
 package ::Effect;
-use v5.36;
+[% qx(cat ./perl_version) %]
 our $VERSION = 1.0;
 use List::MoreUtils qw(first_index insert_after_string);
 use Carp qw(carp croak confess);

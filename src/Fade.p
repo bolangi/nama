@@ -1,6 +1,6 @@
 # ----------- Fade ------------
 package ::Fade;
-use v5.36;
+[% qx(cat ./perl_version) %]
 use List::Util qw(min max);
 our $VERSION = 1.0;
 use Carp qw(croak);

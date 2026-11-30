@@ -1,6 +1,6 @@
 {
 package ::Insert;
-use v5.36;
+[% qx(cat ./perl_version) %]
 our $VERSION = 1.0;
 use Carp qw(croak);
 no warnings qw(uninitialized redefine);
@@ -165,7 +165,7 @@ sub soundcard_delay {
 }
 {
 package ::PostFaderInsert;
-use v5.36;
+[% qx(cat ./perl_version) %]
 our @ISA = qw(::Insert);
 our $VERSION = 1.0;
 use ::Util qw(input_node output_node);
@@ -255,7 +255,7 @@ sub remove ($self) {
 }
 {
 package ::PreFaderInsert;
-use v5.36;
+[% qx(cat ./perl_version) %]
 our @ISA = qw(::Insert);
 our $VERSION = 1.0;
 use ::Util qw(input_node output_node);

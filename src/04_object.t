@@ -1,5 +1,5 @@
 use Test2::Bundle::More;
-use v5.36;
+[% qx(cat ./perl_version) %]
 
 $ENV{NAMA_VERBOSE_TEST_OUTPUT} and diag ("TESTING $0\n");
 $ENV{NAMA_VERBOSE_TEST_OUTPUT} and diag "testing trivial class Apple";

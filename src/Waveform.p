@@ -1,6 +1,6 @@
 package ::Waveform;
 use ::Globals qw($config $gui $ui %ti);
-use v5.36;
+[% qx(cat ./perl_version) %]
 use File::Spec ();
 use Image::Size qw(imgsize);
 our $VERSION = 1.0;

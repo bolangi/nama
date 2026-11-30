@@ -1,7 +1,7 @@
 # ------- WAV file info routines ---------
 
 package ::;
-use v5.36;
+[% qx(cat ./perl_version) %]
 
 ### WAV file length/format/modify_time are cached in $setup->{wav_info} 
 

@@ -1,6 +1,6 @@
 package ::TrackIO;
 use Role::Tiny;
-use v5.36;
+[% qx(cat ./perl_version) %]
 our $VERSION = 1.0;
 use ::Globals qw(REC PLAY MON OFF $this_engine %tn %bn $mode $config $jack $text $project);
 use Path::Tiny qw(path);

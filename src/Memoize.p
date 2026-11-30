@@ -1,6 +1,6 @@
 # ------ Memoize subroutines ------
 package ::;
-use v5.36;
+[% qx(cat ./perl_version) %]
 use Memoize qw(memoize unmemoize);
 
 BEGIN { # OPTMIZATION

@@ -3,7 +3,7 @@
 # contributed by S. Massy
 #
 package ::AnalyseLV2;
-use v5.36;
+[% qx(cat ./perl_version) %]
 our $VERSION = 1.0;
 use ::Log qw(logpkg);
 # Initialise our global variables:

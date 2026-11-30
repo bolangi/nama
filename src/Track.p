@@ -16,7 +16,7 @@ with '::Wav',
 	 '::BusUtil';
 use ::Globals qw(REC PLAY MON OFF $this_engine %bn %en $ui $mode);
 use ::Log qw(logpkg);
-use v5.36;
+[% qx(cat ./perl_version) %]
 our $VERSION = 1.0;
 use Carp qw(croak);
 use Memoize qw(memoize unmemoize);
@@ -254,7 +254,7 @@ sub fades { grep { $_->{track} eq $_[0]->name } values %::Fade::by_index  }
 {
 package ::SimpleTrack; # used for Main track
 use ::Globals qw(MON OFF %tn);
-use v5.36;
+[% qx(cat ./perl_version) %]
 our $VERSION = 1.0;
 use SUPER;
 no warnings qw(uninitialized redefine);
@@ -272,7 +272,7 @@ sub activate_bus {}
 {
 package ::MasteringTrack; # used for mastering chains 
 use ::Globals qw(MON OFF %en $mode);
-use v5.36;
+[% qx(cat ./perl_version) %]
 our $VERSION = 1.0;
 no warnings qw(uninitialized redefine);
 our @ISA = '::SimpleTrack';
@@ -289,7 +289,7 @@ sub version {0}
 package ::EarTrack; # for submix helper tracks
 use ::Globals qw(%tn);
 use ::Util qw(dest_string);
-use v5.36;
+[% qx(cat ./perl_version) %]
 our $VERSION = 1.0;
 use SUPER;
 no warnings qw(uninitialized redefine);
@@ -305,7 +305,7 @@ sub input_channels { $_[0]->{input_channels} }
 {
 package ::SlaveTrack;
 use ::Globals qw(%tn);
-use v5.36;
+[% qx(cat ./perl_version) %]
 our $VERSION = 1.0;
 no warnings qw(uninitialized redefine);
 our @ISA = '::Track';
@@ -325,7 +325,7 @@ sub dir { $tn{$_[0]->target}->dir }
 {
 package ::BoostTrack; 
 use ::Globals qw(MON OFF %tn $mode);
-use v5.36;
+[% qx(cat ./perl_version) %]
 our $VERSION = 1.0;
 no warnings qw(uninitialized redefine);
 our @ISA = '::Track';
@@ -495,7 +495,7 @@ sub new {
 } # end package
 { 
 package ::WetTrack; # for inserts
-use v5.36;
+[% qx(cat ./perl_version) %]
 our $VERSION = 1.0;
 our @ISA = '::SlaveTrack';
 }
@@ -503,7 +503,7 @@ our @ISA = '::SlaveTrack';
 {
 package ::MidiTrack; 
 use ::Globals qw(REC PLAY MON OFF);
-use v5.36;
+[% qx(cat ./perl_version) %]
 our $VERSION = 1.0;
 use SUPER;
 use ::Log qw(logpkg);

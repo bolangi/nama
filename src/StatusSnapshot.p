@@ -1,7 +1,7 @@
 package ::StatusSnapshot;
 
 use Role::Tiny;
-use v5.36;
+[% qx(cat ./perl_version) %]
 our $VERSION = 1.0;
 {
 package ::;

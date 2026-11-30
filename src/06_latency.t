@@ -1,5 +1,5 @@
 use Test2::Bundle::More;
-use v5.36;
+[% qx(cat ./perl_version) %]
 use ::Lat;
 
 my $lat = ::Lat->new(4,8);

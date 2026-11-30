@@ -1,5 +1,5 @@
 package ::StepSize;
-use v5.36;
+[% qx(cat ./perl_version) %]
 
 use Exporter qw(import);
 use POSIX qw(floor);

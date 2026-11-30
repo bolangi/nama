@@ -1,6 +1,6 @@
 package ::RtMidiTrackNullOut;
 
-use v5.36;
+[% qx(cat ./perl_version) %]
 sub new { bless {}, shift }
 sub send_event {}
 sub close_port {}

@@ -1,6 +1,6 @@
 package ::EcasoundRun;
 use Role::Tiny;
-use v5.36;
+[% qx(cat ./perl_version) %]
 our $VERSION = 1.0;
 sub start { 
 	package ::;
@@ -79,7 +79,7 @@ sub start_command { $_[0]->ecasound_iam('start') }
 ### routines defined in the root namespace
 
 package ::;
-use v5.36;
+[% qx(cat ./perl_version) %]
 use Carp;
 no warnings 'uninitialized';
 use ::Util qw(process_is_running);

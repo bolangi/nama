@@ -1,6 +1,6 @@
 # ---------- Git Support ----------
 package ::;
-use v5.36;
+[% qx(cat ./perl_version) %]
 use Carp;
 sub git { 
 	return if is_test_script();

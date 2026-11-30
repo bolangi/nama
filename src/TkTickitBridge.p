@@ -1,6 +1,6 @@
 package ::TkTickitBridge;
 
-use v5.36;
+[% qx(cat ./perl_version) %]
 use Carp qw(croak);
 use Scalar::Util qw(blessed weaken);
 use Tickit ();

@@ -1,5 +1,5 @@
 package ::Wav;
-use v5.36;
+[% qx(cat ./perl_version) %]
 our $VERSION = 1.001;
 use ::Globals qw(%bn $config);
 use ::Util qw(join_path);

@@ -1,13 +1,13 @@
 # --------- Project related subroutines ---------
 {
 package ::Project;
-use v5.36;
+[% qx(cat ./perl_version) %]
 our $VERSION = 1.0;
 sub hello ($self) { ::notify("hello $self: ", ::Dumper($::project)) }
 }
 {
 package ::;
-use v5.36;
+[% qx(cat ./perl_version) %]
 use Carp;
 use Path::Tiny qw(path);
 

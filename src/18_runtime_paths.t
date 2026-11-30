@@ -1,4 +1,4 @@
-use v5.36;
+[% qx(cat ./perl_version) %]
 use Test::More;
 use Path::Tiny qw(path tempdir);
 use JSON::PP;

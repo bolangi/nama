@@ -5,7 +5,7 @@ use File::Path qw(make_path remove_tree);
 use Path::Tiny qw(path);
 use Cwd;
 
-use v5.36;
+[% qx(cat ./perl_version) %]
 use warnings;
 no warnings qw(uninitialized);
 

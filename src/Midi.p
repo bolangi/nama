@@ -1,7 +1,7 @@
 # ------------- MIDI routines -----------
 
 package ::;
-use v5.36;
+[% qx(cat ./perl_version) %]
 #use ::Log qw(logpkg);
 use Carp;
 use Path::Tiny qw(path);
