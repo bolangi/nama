@@ -139,7 +139,7 @@ sub effective_command_mode ($input) {
 	$command_mode = $prefix_mode{$1} if $explicit_mode;
 	my ($command) = $input =~ /^\s*(\S+)/;
 	$command_mode = 'audio' if defined $command && (
-		$command eq 'eval'
+		$command =~ /^(?:eval|exit|quit|q)$/
 		|| (!$explicit_mode && $command =~ /^(?:audio[-_]mode|amd|midi[-_]mode|mmd|rtmidi[-_]mode|rmd)$/)
 		|| ($command_mode eq 'rtmidi' && $text->{rtmidi_shared_commands}->{$command})
 		|| ($command_mode eq 'midi' && $text->{augmented_midish_command_list}->{$command}
