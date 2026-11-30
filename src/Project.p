@@ -152,15 +152,7 @@ sub load_project {
 	refresh_wav_cache();
 	initialize_project_repository();
 	restore_state($args{settings}) unless $config->{opts}->{M} ;
-
-	# add new midi devices
-
-	for my $key (keys $config->{devices}->{midi}->%* )
-	{
-		$midi->{devices}->{$key} //= $config->{devices}->{midi}->{$key}
-	}
-
-
+	setup_midi_devices() if $config->{use_midi};
 	$config->{opts}->{M} = 0; # enable 
 	
 	initialize_mixer();

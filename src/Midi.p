@@ -166,6 +166,34 @@ sub add_midi_track {
 }
 sub user_midi_tracks { grep { $_->class =~ /Midi/ } grep { !  $_->hide } all_tracks()  }
 
+sub setup_midi_devices { 
+
+	# add any new devices
+
+	for my $key (keys $config->{devices}->{midi}->%* )
+	{
+		$midi->{devices}->{$key} //= $config->{devices}->{midi}->{$key}
+	}
+
+	# create midi aliases
+
+	my $devices = $midi->{devices};
+
+	for my $key (keys %$devices )
+	{
+		my %dev = $devices->{$key};
+
+		# device naming: dnew 0 synth
+		midi_cmd("dnew $dev{id} $key");
+		
+		for my $i (1..$dev{channels})
+		{
+			midi_cmd("inew $key$i {$dev{id} $i}") if $dev{io} =~ /r/;
+			midi_cmd("onew $key$i {$dev{id} $i}") if $dev{io} =~ /w/;
+		}
+	}
+}
+
 	
 =begin comment
 
