@@ -176,6 +176,7 @@ sub bootstrap_environment {
 	initialize_output();
 	process_command_line_options();
 	read_config(global_config());  # from .namarc if we have one
+	$config->{use_midi} = 0 unless exists $config->{devices}->{midi};
 	# set sample rate is needed for prepare_static_effects_data() and initialize_project_data()
 	$config->{sample_rate} = $config->{opts}->{z} if $config->{opts}->{z};
 	initialize_user_interface();

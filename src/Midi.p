@@ -22,9 +22,9 @@ sub start_midish_process {
 	$sel = IO::Select->new();
 	$sel->add($fh_midi_read);
 	$sel->add($fh_midi_error);
-	midish_cmd( qq(print "Midish is ready.") );
 	write_aux_midi_commands();
 	midish_cmd( q(exec ").$file->aux_midi_commands.q(") );
+	notify("Midish is ready.");
 	$pid
 }
 sub midish_cmd {
