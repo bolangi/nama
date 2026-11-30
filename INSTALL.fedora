@@ -36,17 +36,17 @@ Download Ecasound and its C interface library:
     curl -fLO https://download.copr.fedorainfracloud.org/results/ycollet/audinux/fedora-43-x86_64/09692330-ecasound/libecasoundc-2.9.3-1.fc43.x86_64.rpm
     sudo dnf install ./ecasound-2.9.3-1.fc43.x86_64.rpm ./libecasoundc-2.9.3-1.fc43.x86_64.rpm
 
-4. Install Nama and remaining Perl dependencies
+2. Install Nama and remaining Perl dependencies
 ---------------------------------------------------
 
 Choose either a system-wide installation or an installation under your
 home directory.
 
-4.1 System-wide installation
+2.1 System-wide installation
 
     sudo cpanm 'Tickit~0.77' 'Object::Pad~0.808' Tickit::Async Tickit::Widgets Tickit::Widget::Scroller File::Copy::Link Audio::Nama
 
-4.2 Home directory installation under $HOME/perl5
+2.2 Home directory installation under $HOME/perl5
 
 Set up local::lib:
 
@@ -72,11 +72,10 @@ You can now run nama from the command line:
 
 3.1 Midish
 
-Midish provides MIDI functions and is not needed for audio recording.
+Midish provides a complete MIDI sequencer. It is not needed for audio recording.
 
     curl -fLO https://download.copr.fedorainfracloud.org/results/ycollet/audinux/fedora-43-x86_64/10081788-midish/midish-1.4.1-1.fc43.x86_64.rpm
     sudo dnf install ./midish-1.4.1-1.fc43.x86_64.rpm
-
 
 3.2 Klick (metronome)
 
