@@ -15,7 +15,7 @@ sub start_midish_process {
 	logsub((caller(0))[3]);
 	my $executable = qx(which midish);
 	chomp $executable;
-	$executable or ::notify("Midish not found!"), return;
+	$executable or $config->{use_midi} = 0, ::notify("Midish not found!"), return;
 	$pid = open3($fh_midi_write, $fh_midi_read, $fh_midi_error,"$executable -v")
 		or warn "Midish failed to start!";
 
