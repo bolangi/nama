@@ -1,7 +1,8 @@
 # ------------  Bus --------------------
 {
 package ::Bus;
-use v5.36; use Carp qw(croak);
+use v5.36;
+use Carp qw(croak);
 use ::Globals qw(OFF $setup);
 our @ISA = qw( ::Object );
 
@@ -146,7 +147,8 @@ sub list ($self) {
 ### subclasses
 {
 package ::SubBus; # with magic for Main bus
-use v5.36; our @ISA = '::Bus';
+use v5.36;
+our @ISA = '::Bus';
 our $VERSION = 1.0;
 use ::Log qw(logpkg);
 
@@ -211,7 +213,8 @@ sub wantme ($bus) {
 }
 {
 package ::SendBusRaw;
-use v5.36; our @ISA = '::Bus';
+use v5.36;
+our @ISA = '::Bus';
 our $VERSION = 1.0;
 sub apply {
 	my $bus = shift;
@@ -238,7 +241,8 @@ sub remove ($bus) {
 }
 {
 package ::SendBusCooked;
-use v5.36; our @ISA = '::SendBusRaw';
+use v5.36;
+our @ISA = '::SendBusRaw';
 our $VERSION = 1.0;
 
 # graphic routing: target -> slave -> bus_send_type
@@ -258,7 +262,8 @@ sub apply {
 }
 {
 package ::MidiBus;
-use v5.36; our @ISA = '::Bus';
+use v5.36;
+our @ISA = '::Bus';
 our $VERSION = 1.0;
 use ::Log qw(logpkg);
 
@@ -273,7 +278,8 @@ sub remove { }  # We never remove the Midi bus
 # ---------- Bus routines --------
 {
 package ::;
-use v5.36; use Carp;
+use v5.36;
+use Carp;
 use ::Util qw(dest_type);
 our (
 	$this_track,

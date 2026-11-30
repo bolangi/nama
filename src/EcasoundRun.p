@@ -79,7 +79,8 @@ sub start_command { $_[0]->ecasound_iam('start') }
 ### routines defined in the root namespace
 
 package ::;
-use v5.36; use Carp;
+use v5.36;
+use Carp;
 no warnings 'uninitialized';
 use ::Util qw(process_is_running);
 

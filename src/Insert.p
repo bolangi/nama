@@ -165,7 +165,8 @@ sub soundcard_delay {
 }
 {
 package ::PostFaderInsert;
-use v5.36; our @ISA = qw(::Insert);
+use v5.36;
+our @ISA = qw(::Insert);
 our $VERSION = 1.0;
 use ::Util qw(input_node output_node);
 sub add_paths {
@@ -254,7 +255,8 @@ sub remove ($self) {
 }
 {
 package ::PreFaderInsert;
-use v5.36; our @ISA = qw(::Insert);
+use v5.36;
+our @ISA = qw(::Insert);
 our $VERSION = 1.0;
 use ::Util qw(input_node output_node);
 use ::Globals qw(REC);

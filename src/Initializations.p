@@ -6,7 +6,8 @@
 #
 
 package ::;
-use v5.36; use Carp;
+use v5.36;
+use Carp;
 use vars '$VERSION';
 use Socket qw(getnameinfo NI_NUMERICHOST) ;
 use ::Util qw(timer start_event stop_event);

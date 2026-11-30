@@ -238,7 +238,8 @@ sub edit_track 		{ $::tn{$_[0]->edit_name} }             # in version_bus
 # -------- Edit routines; Main Namespace ------
 {
 package ::;
-use v5.36; use Carp;
+use v5.36;
+use Carp;
 use ::TimelineAdjustment qw(timeline_adjustment);
 use Path::Tiny qw(path);
 no warnings 'uninitialized';

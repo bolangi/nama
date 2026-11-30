@@ -3,7 +3,8 @@
 
 package ::;
 use File::Copy;
-use v5.36; no warnings 'uninitialized';
+use v5.36;
+no warnings 'uninitialized';
 use vars '$VERSION';
 use Path::Tiny qw(path);
 
