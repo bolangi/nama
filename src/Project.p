@@ -96,7 +96,7 @@ sub initialize_project_data {
 	$project->{sample_rate} = $config->{sample_rate};
 	$project->{redo_stack} = [];
 
-	$midi //= {};
+	$midi = {};
 
 	create_system_buses();
 	$this_bus = 'Main';

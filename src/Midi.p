@@ -181,7 +181,7 @@ sub setup_midi_devices {
 
 	# add any new devices
 
-	$midi->{devices} //= {};
+	$midi->{devices} = {};
 
 	for my $key (keys $config->{devices}->{midi}->%* )
 	{
@@ -197,13 +197,13 @@ sub setup_midi_devices {
 		my %dev = $devices->{$key}->%*;
 
 		# device naming: dnew 0 synth
-		midish_cmd("dnew $dev{id} $key $dev{io}");
+		midish_cmd(qq(dnew $dev{id} "$dev{name}" $dev{io}));
 		
 		for my $i (1..$dev{channels})
 		{
 			my $channel = $i - 1;
-			midish_cmd("inew $key$i {$dev{id} $channel}") if $dev{io} =~ /r/;
-			midish_cmd("onew $key$i {$dev{id} $channel}") if $dev{io} =~ /w/;
+			midish_cmd("if ![iexists $key$i] { inew $key$i {$dev{id} $channel} }") if $dev{io} =~ /r/;
+			midish_cmd("if ![oexists $key$i] { onew $key$i {$dev{id} $channel} }") if $dev{io} =~ /w/;
 		}
 	}
 }
