@@ -1,0 +1,99 @@
+Installing Nama on Slint
+========================
+
+These instructions are for an up-to-date Slint 15.0 installation on an
+Intel/AMD x86_64 computer, using the standard Slint, Slackware and Salix
+repositories enabled in /etc/slapt-get/slapt-getrc.
+
+1. Install dependencies
+-----------------------
+
+Update Slint:
+
+    sudo slapt-get --add-keys
+    sudo slapt-get --update
+    sudo slapt-get --upgrade
+
+Install the audio tools, Perl build tools, and available Perl dependencies:
+
+    sudo slapt-get --install perl gcc gcc-g++ make libtool pkg-config libtermkey unibilium cpanminus perl-Module-Build perl-Module-Build-Tiny ecasound ladspa_sdk lilv git curl ffmpeg midish klick perl-Data-Dumper-Concise perl-File-Find-Rule perl-File-HomeDir perl-Image-Size perl-JSON-XS perl-List-MoreUtils perl-Parse-RecDescent perl-Role-Tiny perl-Text-Diff perl-Try-Tiny perl-YAML-Tiny
+
+The remaining Perl modules will be installed from CPAN in step 2.
+
+Nama requires Perl 5.34 or later. Slint 15.0's updates provide Perl 5.34.3.
+There is no need to install a separate Perl.
+
+Tickit 0.77 needs libtickit 0.4.6 or later. Its CPAN installer can build a
+private copy through Alien::libtickit using the build tools installed above.
+
+2. Install Nama and remaining Perl dependencies
+-----------------------------------------------
+
+Choose either a system-wide installation or an installation under your
+home directory.
+
+2.1 System-wide installation
+
+    sudo cpanm 'Tickit~0.77' 'Object::Pad~0.808' Tickit::Async Tickit::Widgets Tickit::Widget::Scroller File::Copy::Link Audio::Nama
+
+2.2 Home directory installation under $HOME/perl5
+
+Set up local::lib:
+
+    cpanm --local-lib ~/perl5 local::lib
+    eval "$(perl -I"$HOME/perl5/lib/perl5" -Mlocal::lib)"
+
+Then install Nama and its dependencies:
+
+    cpanm 'Tickit~0.77' 'Object::Pad~0.808' Tickit::Async Tickit::Widgets Tickit::Widget::Scroller File::Copy::Link Audio::Nama
+
+For Bash, arrange to load this environment in future terminals:
+
+    echo 'eval "$(perl -I"$HOME/perl5/lib/perl5" -Mlocal::lib)"' >> ~/.bashrc
+
+Other shells may require different startup syntax or a different startup file.
+
+You can now run Nama from the command line:
+
+    nama
+
+3. Optional RtMidi support
+--------------------------
+
+RtMidi support is experimental and is not necessary for using MIDI with Nama.
+No native RtMidi binary package was found in the repositories checked for
+these instructions. To use this support, first build the native library:
+
+    sudo slapt-get --install cmake alsa-lib
+    mkdir -p ~/build
+    cd ~/build
+    git clone --depth 1 --branch 6.0.0 https://github.com/thestk/rtmidi.git rtmidi-6.0.0
+    cmake -S rtmidi-6.0.0 -B rtmidi-6.0.0/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr/local -DCMAKE_INSTALL_LIBDIR=lib64 -DBUILD_SHARED_LIBS=ON -DRTMIDI_API_ALSA=ON -DRTMIDI_API_JACK=OFF
+    cmake --build rtmidi-6.0.0/build
+    sudo cmake --install rtmidi-6.0.0/build
+    sudo ldconfig /usr/local/lib64
+
+Then install the Perl modules. For a home-directory installation:
+
+    export PKG_CONFIG_PATH="/usr/local/lib64/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
+    cpanm MIDI::RtController MIDI::RtMidi::Util
+
+For a system-wide installation:
+
+    sudo env PKG_CONFIG_PATH="/usr/local/lib64/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}" cpanm MIDI::RtController MIDI::RtMidi::Util
+
+The native library is built here with ALSA MIDI support.
+
+4. Optional Tk graphical interface
+----------------------------------
+
+Install this to have a simple GUI with a waveform display for easy access
+to common functions. The terminal continues to be available.
+
+    sudo slapt-get --install perl-tk ruby gcc make libsndfile
+    sudo gem install waveform oily_png
+
+Slint's ruby package includes RubyGems and the Ruby development headers;
+libsndfile includes the headers needed by the ruby-audio gem.
+
+    nama -g
