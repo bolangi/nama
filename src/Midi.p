@@ -130,12 +130,13 @@ sub midi_rec_cleanup {
 	my $length = midish_cmd('print [mend]');
 	$length > 0 or return;
 	my $version = $track->current_version;
+	my $destination = $track->midi_version_name($version);
+	my $cmd = join ' ', 'chdup', $config->{midi_record_buffer},
+	$track->source_id, $destination;
+	midish_cmd($cmd);
 	push $track->midi_versions->@*, $version;
-	my $cmd = join ' ', 'chdup', $config->{midi_record_buffer}, $track->source_id, $track->midi_version;
 	$track->set_version($version);
 	$track->set(rw => PLAY);
-	::notify("cmd: $cmd");
-	midish_cmd($cmd);
 	midish_cmd("clr $config->{midi_record_buffer} $length");
 	$track->unmute();
 	save_midish();

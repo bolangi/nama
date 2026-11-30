@@ -618,19 +618,21 @@ sub set_rw {
 sub create_midi_version ($track, $n) {
 	::add_midi_track($track->midi_version_name($n), hide => 1);
 }
-sub set_version {
-	my ($track, $n) = @_;
-	my $name = $track->name;
-	if ($n == 0){
-		::notify("$name: version set to zero, following bus default\n");
-		$track->set(version => $n)
-	} elsif ( grep{ $n == $_ } $track->versions->@* ){
-		::notify("$name: anchoring version $n\n");
-		$track->set(version => $n);
-		::midish_cmd('ct ' . $track->midi_version);
-	} else { 
-		::throw("$name: version $n does not exist, skipping.\n")
-	}
+
+sub set_version ($track, $n) {
+    my $name = $track->name;
+    if ($n == 0) {
+        ::notify("$name: following latest version\n");
+        $track->set(version => 0);
+    } elsif (grep { $n == $_ } $track->versions->@*) {
+        ::notify("$name: anchoring version $n\n");
+        $track->set(version => $n);
+    } else {
+        ::throw("$name: version $n does not exist, skipping.\n");
+        return;
+    }
+    my $destination = $track->midi_version;
+    ::midish_cmd("ct $destination") if $destination;
 }
 sub midi_version ($track) {
 	$track->midi_version_name($track->playback_version);
