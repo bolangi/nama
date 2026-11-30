@@ -1,14 +1,9 @@
 Installing Nama on Fedora
-========================
+=========================
 
 These instructions are for conventional, DNF-managed Fedora installations
-on Intel/AMD x86_64 computers, including Fedora Workstation. Fedora 45 is
-the current stable release as of 30 November 2026.
-
-The Ecasound and Midish binary RPMs below were built for Fedora 43 and are
-provided by Audinux, a third-party audio software repository. DNF will
-check their dependencies when installing them on a newer Fedora release.
-These instructions have not been tested on a complete Fedora installation.
+on Intel/AMD x86_64 computers. They should work on recent Fedora releases
+including 43, 44 and 45. 
 
 1. Install dependencies
 -----------------------
@@ -21,17 +16,14 @@ Install the audio tools, Perl build tools, and available Perl dependencies:
 
     sudo dnf install perl perl-devel perl-App-cpanminus perl-ExtUtils-MakeMaker perl-Module-Build perl-Module-Build-Tiny gcc make libtool pkgconf-pkg-config libtickit-devel libtermkey-devel unibilium-devel ladspa lilv git curl ffmpeg-free perl-Data-Dumper-Concise perl-Data-Section-Simple perl-File-Find-Rule perl-File-HomeDir perl-Git-Repository perl-Graph perl-Image-Size perl-IO-Async perl-JSON-XS perl-List-MoreUtils perl-Object-Pad perl-Parse-RecDescent perl-Path-Tiny perl-Role-Tiny perl-SUPER perl-Text-Diff perl-Text-Format perl-Try-Tiny perl-YAML-Tiny
 
-The ladspa package supplies analyseplugin; lilv supplies lv2ls and lv2info.
-Fedora's ffmpeg-free supports Nama's WAV, FLAC, MP3, Ogg Vorbis, AAC, ALAC,
-and Opus audio conversions. RPM Fusion is not needed for these formats.
+The remaining Perl modules will be installed from CPAN in step 4. 
 
-The remaining Perl modules will be installed from CPAN in step 4. Tickit
-0.77 needs libtickit 0.4.6 or later. If Fedora's libtickit is older, its
-CPAN installer can build a private copy through Alien::libtickit using the
-build tools installed above.
+Tickit 0.77 needs libtickit 0.4.6 or later, found in Fedora 45. If Fedora's
+libtickit is older, its CPAN installer can build a private copy through
+Alien::libtickit using the build tools installed above.
 
-2. Download and install Ecasound and Midish binary packages
----------------------------------------------------------
+2. Install Ecasound
+-------------------
 
 Make a directory for the downloaded RPMs:
 
@@ -44,37 +36,8 @@ Download Ecasound and its C interface library:
     curl -fLO https://download.copr.fedorainfracloud.org/results/ycollet/audinux/fedora-43-x86_64/09692330-ecasound/libecasoundc-2.9.3-1.fc43.x86_64.rpm
     sudo dnf install ./ecasound-2.9.3-1.fc43.x86_64.rpm ./libecasoundc-2.9.3-1.fc43.x86_64.rpm
 
-Download and install Midish, without compiling it:
-
-    curl -fLO https://download.copr.fedorainfracloud.org/results/ycollet/audinux/fedora-43-x86_64/10081788-midish/midish-1.4.1-1.fc43.x86_64.rpm
-    sudo dnf install ./midish-1.4.1-1.fc43.x86_64.rpm
-
-DNF downloads any additional dependencies from your enabled repositories.
-Review its proposed transaction. If it reports an unresolved dependency,
-stop rather than bypassing dependency checks with rpm --nodeps.
-
-These RPMs are for x86_64, not ARM/aarch64.
-
-3. Install klick
-----------------
-
-No current Fedora binary package for klick was confirmed when preparing
-these instructions. Build version 0.14.2 from the maintained fork below;
-its SCons build supports Python 3.
-
-    sudo dnf install gcc-c++ scons boost-devel jack-audio-connection-kit-devel libsamplerate-devel libsndfile-devel liblo-devel
-    mkdir -p ~/build
-    cd ~/build
-    git clone --depth 1 --branch 0.14.2 https://github.com/Allfifthstuning/klick.git klick-0.14.2
-    cd klick-0.14.2
-    scons RUBBERBAND=False
-    sudo scons RUBBERBAND=False install
-
-This installs klick under /usr/local. Rubber Band pitch shifting is disabled;
-it is not needed for Nama's metronome. JACK is needed when running klick.
-
-4. Install Nama and the remaining Perl dependencies
---------------------------------------------------
+4. Install Nama and remaining Perl dependencies
+---------------------------------------------------
 
 Choose either a system-wide installation or an installation under your
 home directory.
@@ -83,14 +46,14 @@ home directory.
 
     sudo cpanm 'Tickit~0.77' 'Object::Pad~0.808' Tickit::Async Tickit::Widgets Tickit::Widget::Scroller File::Copy::Link Audio::Nama
 
-4.2 Installation under $HOME/perl5
+4.2 Home directory installation under $HOME/perl5
 
 Set up local::lib:
 
     cpanm --local-lib ~/perl5 local::lib
     eval "$(perl -I"$HOME/perl5/lib/perl5" -Mlocal::lib)"
 
-Install Nama:
+Then install nama and its dependencies:
 
     cpanm 'Tickit~0.77' 'Object::Pad~0.808' Tickit::Async Tickit::Widgets Tickit::Widget::Scroller File::Copy::Link Audio::Nama
 
@@ -100,44 +63,51 @@ For Bash, arrange to load this environment in future terminals:
 
 Other shells may require different startup syntax or a different startup file.
 
-5. RtMidi support
------------------
-
-To use Nama's RtMidi commands:
-
-    sudo dnf install rtmidi-devel pkgconf-pkg-config
-
-For a home-directory installation:
-
-    cpanm MIDI::RtController MIDI::RtMidi::Util
-
-For a system-wide installation, use sudo cpanm instead.
-
-6. Start Nama
--------------
+You can now run nama from the command line:
 
     nama
 
-Sources
--------
-
-Fedora packages: https://packages.fedoraproject.org/
-Audinux: https://audinux.github.io/
-Fedora audio codec lists:
-https://src.fedoraproject.org/rpms/ffmpeg/raw/f45/f/enable_encoders
-https://src.fedoraproject.org/rpms/ffmpeg/raw/f45/f/enable_decoders
-klick fork: https://github.com/Allfifthstuning/klick
-
-7. Optional Tk graphical interface
+3. Optional MIDI, metronome and GUI
 ----------------------------------
 
-To add the GUI with Fedora's system Perl:
+3.1 Midish
 
-    sudo dnf install perl-Tk
+Midish provides MIDI functions and is not needed for audio recording.
 
-Then start Nama with:
+    curl -fLO https://download.copr.fedorainfracloud.org/results/ycollet/audinux/fedora-43-x86_64/10081788-midish/midish-1.4.1-1.fc43.x86_64.rpm
+    sudo dnf install ./midish-1.4.1-1.fc43.x86_64.rpm
 
-    nama -g
 
-If using a separately installed Perl, install Tk with that Perl's cpanm
-instead of using Fedora's perl-Tk package.
+3.2 Klick (metronome)
+
+Install klick if you want to play to a metronome track. This also lets you
+refer to timeline positions using bar/beat/tick notation.
+
+You'll need to compile klick from source:
+
+    sudo dnf install gcc-c++ scons boost-devel jack-audio-connection-kit-devel libsamplerate-devel libsndfile-devel liblo-devel
+    mkdir -p ~/build
+    cd ~/build
+    git clone --depth 1 --branch 0.14.2 https://github.com/Allfifthstuning/klick.git klick-0.14.2
+    cd klick-0.14.2
+    scons RUBBERBAND=False
+    sudo scons RUBBERBAND=False install
+
+This installs klick under /usr/local.
+
+3.3 Tk graphical interface
+
+Install this to have a simple GUI with a waveform display for easy access
+to common functions. The terminal continues to be available.
+
+    sudo dnf install perl-Tk ruby rubygems ruby-devel gcc make libsndfile-devel redhat-rpm-config
+    sudo gem install waveform oily_png
+
+    nama -g    
+
+3.4 RtMidi support (experimental, not necessary for using MIDI with Nama)
+
+    sudo dnf install rtmidi-devel pkgconf-pkg-config
+    cpanm MIDI::RtController MIDI::RtMidi::Util
+
+For a system-wide installation, use sudo cpanm instead.
