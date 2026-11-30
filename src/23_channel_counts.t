@@ -2,7 +2,7 @@ use v5.36;
 use Test::More;
 use FindBin;
 use File::Spec;
-our (%formats, %tn, $config, @tracks_data, @bus_data);
+our (%formats, %tn, $config, @tracks_data, @bus_data, @marks_data);
 $config = {};
 sub join_path (@parts) { File::Spec->catfile(@parts) }
 sub channels ($format) { (split ',', $format)[1] }
