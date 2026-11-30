@@ -166,13 +166,26 @@ sub add_midi_track {
 }
 sub user_midi_tracks { grep { $_->class =~ /Midi/ } grep { !  $_->hide } all_tracks()  }
 
+sub clear_midi_state {
+
+	midish_cmd('s');
+	delete $setup->{midish_running};
+	midish_cmd('reset');
+
+	my $output = midish_cmd('print [dlist]');
+	my @devices = $output =~ /(\d+)/g;
+	midish_cmd("ddel $_") for @devices;	
+
+}
 sub setup_midi_devices { 
 
 	# add any new devices
 
+	$midi->{devices} //= {};
+
 	for my $key (keys $config->{devices}->{midi}->%* )
 	{
-		$midi->{devices}->{$key} //= $config->{devices}->{midi}->{$key}
+		$midi->{devices}->{$key} //= { $config->{devices}->{midi}->{$key}->%* }
 	}
 
 	# create midi aliases
@@ -181,15 +194,16 @@ sub setup_midi_devices {
 
 	for my $key (keys %$devices )
 	{
-		my %dev = $devices->{$key};
+		my %dev = $devices->{$key}->%*;
 
 		# device naming: dnew 0 synth
-		midi_cmd("dnew $dev{id} $key");
+		midish_cmd("dnew $dev{id} $key $dev{io}");
 		
 		for my $i (1..$dev{channels})
 		{
-			midi_cmd("inew $key$i {$dev{id} $i}") if $dev{io} =~ /r/;
-			midi_cmd("onew $key$i {$dev{id} $i}") if $dev{io} =~ /w/;
+			my $channel = $i - 1;
+			midish_cmd("inew $key$i {$dev{id} $channel}") if $dev{io} =~ /r/;
+			midish_cmd("onew $key$i {$dev{id} $channel}") if $dev{io} =~ /w/;
 		}
 	}
 }
