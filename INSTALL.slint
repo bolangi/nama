@@ -57,12 +57,23 @@ You can now run Nama from the command line:
 
     nama
 
-3. Optional RtMidi support
---------------------------
+3. Optional Tk graphical interface
+----------------------------------
+
+Install this to have a simple GUI with a waveform display for easy access
+to common functions. The terminal continues to be available.
+
+    sudo slapt-get --install perl-tk ruby gcc make libsndfile
+    sudo gem install waveform oily_png
+
+    nama -g
+
+4. RtMidi support (experimental, not necessary for using MIDI with Nama)
+------------------------------------------------------------------------
 
 RtMidi support is experimental and is not necessary for using MIDI with Nama.
-No native RtMidi binary package was found in the repositories checked for
-these instructions. To use this support, first build the native library:
+
+First build the native library:
 
     sudo slapt-get --install cmake alsa-lib
     mkdir -p ~/build
@@ -84,16 +95,3 @@ For a system-wide installation:
 
 The native library is built here with ALSA MIDI support.
 
-4. Optional Tk graphical interface
-----------------------------------
-
-Install this to have a simple GUI with a waveform display for easy access
-to common functions. The terminal continues to be available.
-
-    sudo slapt-get --install perl-tk ruby gcc make libsndfile
-    sudo gem install waveform oily_png
-
-Slint's ruby package includes RubyGems and the Ruby development headers;
-libsndfile includes the headers needed by the ruby-audio gem.
-
-    nama -g
