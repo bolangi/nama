@@ -7,7 +7,7 @@ Changes to Audio::Nama
     * works with JACK served by Pipewire or jackd, also ALSA
     * full support for metronome and tempo maps, including tempo ramp
     * initial support for RtMidi
-    * audio, midish and rtmidi tracks and command modes 
+    * audio, midish and (experimental) rtmidi tracks and command modes 
     * indicate positions by bar/beat or bar/beat/tick
     * indicate positions by H:M:S or M:S
     * tickit terminal library replaces common readline functions
@@ -18,7 +18,6 @@ Changes to Audio::Nama
        + effect mode using cursor pad to adjust effect parameters
        + jump mode for playback position
        + bump mode for mark positions
-       + midi command mode
     * easy way to define clips and join them or render them to separate audio files
     * fix and refactor editing routines
     * fix compatibility with terminal multiplexers (tested with gnu screen)
