@@ -131,9 +131,9 @@ sub midi_rec_cleanup {
 	$length > 0 or return;
 	my $version = $track->current_version;
 	push $track->midi_versions->@*, $version;
+	my $cmd = join ' ', 'chdup', $config->{midi_record_buffer}, $track->source_id, $track->midi_version;
 	$track->set_version($version);
 	$track->set(rw => PLAY);
-	my $cmd = join ' ', 'chdup', $config->{midi_record_buffer}, $track->source_id, $track->midi_version;
 	::notify("cmd: $cmd");
 	midish_cmd($cmd);
 	midish_cmd("clr $config->{midi_record_buffer} $length");

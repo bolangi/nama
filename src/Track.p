@@ -627,12 +627,13 @@ sub set_version {
 	} elsif ( grep{ $n == $_ } $track->versions->@* ){
 		::notify("$name: anchoring version $n\n");
 		$track->set(version => $n);
+		::midish_cmd('ct ' . $track->midi_version);
 	} else { 
 		::throw("$name: version $n does not exist, skipping.\n")
 	}
 }
 sub midi_version ($track) {
-	$track->midi_version_name($track->version);
+	$track->midi_version_name($track->playback_version);
 }
 sub midi_version_name {
 	my ($track, $version) = @_;
