@@ -44,9 +44,12 @@ tagged, and easily restored to earlier states.
 
 ## Installation 
 
-See the appropriate INSTALL.* file for installing
-on Debian, Fedora or Slint.
+Refer to the appropriate INSTALL file for installing on
+Debian, Fedora or Slint.
 
+[Debian](https://raw.githubusercontent.com/bolangi/nama/main/INSTALL.debian)
+[Fedora](https://raw.githubusercontent.com/bolangi/nama/main/INSTALL.fedora)
+[Slint](https://raw.githubusercontent.com/bolangi/nama/main/INSTALL.slint)
 
 ## Copyright
 
