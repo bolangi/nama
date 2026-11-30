@@ -6,6 +6,9 @@ MANIFEST			This list of files
 META.json
 META.yml
 README.md
+INSTALL.fedora
+INSTALL.debian
+INSTALL.slint
 script/nama
 t/01_symbols.t
 t/02_assign.t
@@ -22,7 +25,6 @@ t/17_waveform_marks.t
 t/18_runtime_paths.t
 t/19_start_clip_name.t
 t/20_track_names.t
-t/21_pager.t
 t/22_channel_routing.t
 t/data/fake_effects_cache.json
 lib/Audio/Nama.pm
