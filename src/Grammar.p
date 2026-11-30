@@ -100,9 +100,20 @@ sub process_line {
 		}
 		
 		if ($command_mode eq 'midi') {
+			if ($user_input =~ /^\s*(?:help|h)\s+(\S+)\s*$/) {
+				help_midi($1);
+				return;
+			}
 			my ($command) = $user_input =~ /^\s*(\S+)/;
+			if ($command =~ /h(elp)?/) {
+				notify(<<~HELP);
+					Type 'find-midi' (fm) <keyword> to search documentation.
+					Type 'help-midi' (hm) <command> for info on <command>.
+					Type 'audio-mode' (amd) to return to audio mode.
+				HELP
+			}
 			if (!defined $command || !$text->{midi_command_names}->{$command}) {
-				throw("Unknown MIDI command: ".($command // '').". Try find-midi keyword.");
+				throw("Unknown MIDI command: ".($command // '').". Try typing 'find-midi' (fm) <keyword>.");
 				return;
 			}
 			my $output = midish_cmd($user_input);
