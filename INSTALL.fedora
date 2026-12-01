@@ -1,9 +1,9 @@
 Installing Nama on Fedora
 =========================
 
-These instructions are for conventional, DNF-managed Fedora installations
-on Intel/AMD x86_64 computers. They should work on recent Fedora releases
-including 43, 44 and 45. 
+These instructions are for DNF-managed Fedora installations
+on Intel/AMD x86_64 computers. These instructions support
+Fedora 43 and 44. Fedora 45 has not been verified.
 
 1. Install dependencies
 -----------------------
