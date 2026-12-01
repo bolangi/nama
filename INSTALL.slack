@@ -14,16 +14,50 @@ Update Slackware:
     sudo slackpkg update
     sudo slackpkg upgrade-all
 
-Install any audio tools and Perl build tools from the official repository:
+Install the audio tools and Perl build tools from the official repository:
 
-    sudo slackpkg install perl gcc make libtool pkg-config git curl ffmpeg 
+    sudo slackpkg install perl gcc make libtool pkg-config git curl ffmpeg libsndfile
 
- Install these additional dependencies from a compatible Slackware 15.0
-third-party binary repository:
+Install the additional binary packages from the Salix 15.0 repositories,
+using slapt-get. Continue using slackpkg for official Slackware updates.
 
-cpanminus perl-Module-Build-Tiny perl-Data-Dumper-Concise perl-data-section-simple perl-File-Find-Rule perl-File-HomeDir perl-Image-Size perl-JSON-XS perl-List-MoreUtils perl-List-MoreUtils-XS perl-Parse-RecDescent perl-Role-Tiny perl-Text-Diff perl-Try-Tiny perl-YAML-Tiny libtermkey unibilium ecasound ladspa_sdk lilv midish klick swh-plugins tap_plugins
+1.1 Install slapt-get
 
-Standard slackpkg does not install packages from third-party repositories.
+If slapt-get is not already installed:
+
+    curl -fLO https://download.salixos.org/x86_64/15.0/salix/ap/slapt-get-0.11.11-x86_64-2gv.txz
+    sudo upgradepkg --install-new slapt-get-0.11.11-x86_64-2gv.txz
+
+1.2 Configure the Salix repositories
+
+Edit /etc/slapt-get/slapt-getrc. Retain its other settings, but replace
+the active SOURCE= lines with:
+
+    SOURCE=https://download.salixos.org/x86_64/15.0/
+    SOURCE=https://download.salixos.org/x86_64/extra-15.0/
+
+The main repository supplies slapt-get and perl-YAML-Tiny. The extra
+repository supplies the other additional packages listed below.
+
+Refresh the keys and package lists:
+
+    sudo slapt-get --add-keys
+    sudo slapt-get --update
+
+1.3 Install additional dependencies
+
+Install the available Perl binary packages:
+
+    sudo slapt-get --install cpanminus perl-Module-Build-Tiny perl-Data-Dumper-Concise perl-data-section-simple perl-File-Find-Rule perl-File-HomeDir perl-Image-Size perl-JSON-XS perl-List-MoreUtils perl-List-MoreUtils-XS perl-Parse-RecDescent perl-Role-Tiny perl-Text-Diff perl-Try-Tiny perl-YAML-Tiny
+
+Install the additional audio tools and libraries:
+
+    sudo slapt-get --install libtermkey unibilium ecasound ladspa_sdk lilv klick swh-plugins tap_plugins
+
+slapt-get also installs the packages' declared dependencies.
+
+Install Midish separately from https://midish.org/, following the
+installation instructions included in its source archive.
 
 The remaining Perl modules will be installed from CPAN in step 2.
 
@@ -67,10 +101,8 @@ You can now run Nama from the command line:
 Install this to have a simple GUI with a waveform display for easy access
 to common functions. The terminal continues to be available.
 
-XXX: libsndfile is definitely not needed for GUI, it is probably needed for ecasound
-    sudo slackpkg install ruby gcc make libsndfile
-XXX: We need binary package for Tk
-    sudo cpanm Tk
+    sudo slackpkg install ruby
+    sudo slapt-get --install perl-tk
     sudo gem install waveform oily_png
 
     nama -g
@@ -81,7 +113,8 @@ XXX: We need binary package for Tk
 The only addition you'll need is the FIL parametric equalizer.
 
 Build FIL-plugins directly from the author's source archive:
-	sudo slackpkg install gcc-g++ 
+
+    sudo slackpkg install gcc-g++
     mkdir -p ~/build/nama-mastering
     cd ~/build/nama-mastering
     curl -fLO https://kokkinizita.linuxaudio.org/linuxaudio/downloads/FIL-plugins-0.3.0.tar.bz2
