@@ -30,17 +30,17 @@ Download Ecasound and its C interface library:
     curl -fLO https://download.copr.fedorainfracloud.org/results/ycollet/audinux/fedora-43-x86_64/09692330-ecasound/libecasoundc-2.9.3-1.fc43.x86_64.rpm
     sudo dnf install ./ecasound-2.9.3-1.fc43.x86_64.rpm ./libecasoundc-2.9.3-1.fc43.x86_64.rpm
 
-2. Install Nama and remaining Perl dependencies
+3. Install Nama and remaining Perl dependencies
 ---------------------------------------------------
 
 Choose either a system-wide installation or an installation under your
 home directory.
 
-2.1 System-wide installation
+3.1 System-wide installation
 
     sudo cpanm 'Tickit~0.77' 'Object::Pad~0.808' Tickit::Async Tickit::Widgets Tickit::Widget::Scroller File::Copy::Link Audio::Nama
 
-2.2 Home directory installation under $HOME/perl5
+3.2 Home directory installation under $HOME/perl5
 
 Set up local::lib:
 
@@ -58,17 +58,17 @@ You can now run nama from the command line:
 
     nama
 
-3. Optional MIDI, metronome and GUI
+4. Optional MIDI, metronome and GUI
 ----------------------------------
 
-3.1 Midish
+4.1 Midish
 
 Midish provides a complete MIDI sequencer. It is not needed for audio recording.
 
     curl -fLO https://download.copr.fedorainfracloud.org/results/ycollet/audinux/fedora-43-x86_64/10081788-midish/midish-1.4.1-1.fc43.x86_64.rpm
     sudo dnf install ./midish-1.4.1-1.fc43.x86_64.rpm
 
-3.2 Klick (metronome)
+4.2 Klick (metronome)
 
 Install klick if you want to play to a metronome track. This also lets you
 refer to timeline positions using bar/beat/tick notation.
@@ -85,7 +85,7 @@ You'll need to compile klick from source:
 
 This installs klick under /usr/local.
 
-3.3 Tk graphical interface
+4.3 Tk graphical interface
 
 Install this to have a simple GUI with a waveform display for easy access
 to common functions. The terminal continues to be available.
@@ -95,9 +95,7 @@ to common functions. The terminal continues to be available.
 
     nama -g    
 
-3.4 RtMidi support (experimental, not necessary for using MIDI with Nama)
+4.4 RtMidi support (experimental, not necessary for using MIDI with Nama)
 
     sudo dnf install rtmidi-devel pkgconf-pkg-config
-    cpanm MIDI::RtController MIDI::RtMidi::Util
-
-For a system-wide installation, use sudo cpanm instead.
+    sudo cpanm MIDI::RtController MIDI::RtMidi::Util
