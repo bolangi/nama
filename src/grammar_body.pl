@@ -222,9 +222,9 @@ modifier: 'audioloop' | 'select' | 'reverse' | 'playat' | value
 end: /[;\s]*$/ 		# [space char, semicolon]{0,}
 					# end-of-string
 
-effect_hotkeys: _effect_hotkeys { ::set_hotkey_mode('effect'); 1 }
-jump_hotkeys:   _jump_hotkeys   { ::set_hotkey_mode('jump');   1 }
-bump_hotkeys:   _bump_hotkeys   { ::set_hotkey_mode('bump');   1 }
+effect_mode: _effect_mode { ::set_hotkey_mode('effect'); 1 }
+jump_mode:   _jump_mode   { ::set_hotkey_mode('jump');   1 }
+bump_mode:   _bump_mode   { ::set_hotkey_mode('bump');   1 }
 help_midi: _help_midi anytag { ::help_midi($item{anytag}); 1 }
 help_midi: _help_midi { ::notify('Usage: help-midi command_name'); 1 }
 find_midi: _find_midi anytag(s) { ::find_midi(@{$item{'anytag(s)'}}); 1 }
