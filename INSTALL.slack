@@ -46,7 +46,7 @@ Refresh the keys and package lists:
 
 1.3 Install additional dependencies
 
-Install the available Perl binary packages:
+Install the available binary packages:
 
     sudo slapt-get --install libtermkey unibilium ecasound ladspa_sdk lilv klick swh-plugins tap_plugins cpanminus perl-Module-Build-Tiny perl-Data-Dumper-Concise perl-data-section-simple perl-File-Find-Rule perl-File-HomeDir perl-Image-Size perl-JSON-XS perl-List-MoreUtils perl-List-MoreUtils-XS perl-Parse-RecDescent perl-Role-Tiny perl-Text-Diff perl-Try-Tiny perl-YAML-Tiny
 

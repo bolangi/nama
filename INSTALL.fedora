@@ -16,19 +16,23 @@ Install the audio tools, Perl build tools, and available Perl dependencies:
 
     sudo dnf install perl perl-devel perl-App-cpanminus perl-ExtUtils-MakeMaker perl-Module-Build perl-Module-Build-Tiny gcc make libtool pkgconf-pkg-config libtickit-devel libtermkey-devel unibilium-devel ladspa lilv git curl ffmpeg-free perl-Data-Dumper-Concise perl-Data-Section-Simple perl-File-Find-Rule perl-File-HomeDir perl-Git-Repository perl-Graph perl-Image-Size perl-IO-Async perl-JSON-XS perl-List-MoreUtils perl-Object-Pad perl-Parse-RecDescent perl-Path-Tiny perl-Role-Tiny perl-SUPER perl-Text-Diff perl-Text-Format perl-Try-Tiny perl-YAML-Tiny ladspa-fil-plugins ladspa-swh-plugins ladspa-tap-plugins
 
-2. Install Ecasound
--------------------
+2. Install Ecasound and Midish
+------------------------------
 
 Make a directory for the downloaded RPMs:
 
     mkdir -p ~/Downloads/nama-rpms
     cd ~/Downloads/nama-rpms
 
-Download Ecasound and its C interface library:
+Download Ecasound and its C interface library
 
-    curl -fLO https://download.copr.fedorainfracloud.org/results/ycollet/audinux/fedora-43-x86_64/09692330-ecasound/ecasound-2.9.3-1.fc43.x86_64.rpm
-    curl -fLO https://download.copr.fedorainfracloud.org/results/ycollet/audinux/fedora-43-x86_64/09692330-ecasound/libecasoundc-2.9.3-1.fc43.x86_64.rpm
-    sudo dnf install ./ecasound-2.9.3-1.fc43.x86_64.rpm ./libecasoundc-2.9.3-1.fc43.x86_64.rpm
+For Fedora 43:
+
+sudo dnf install https://download.copr.fedorainfracloud.org/results/ycollet/audinux/fedora-43-x86_64/09692330-ecasound/ecasound-2.9.3-1.fc43.x86_64.rpm https://download.copr.fedorainfracloud.org/results/ycollet/audinux/fedora-43-x86_64/09692330-ecasound/libecasoundc-2.9.3-1.fc43.x86_64.rpm https://download.copr.fedorainfracloud.org/results/ycollet/audinux/fedora-43-x86_64/10081788-midish/midish-1.4.1-1.fc43.x86_64.rpm
+
+For Fedora 44:
+
+sudo dnf install https://copr-be.cloud.fedoraproject.org/results/ycollet/audinux/fedora-44-x86_64/10211402-ecasound/ecasound-2.9.3-1.fc44.x86_64.rpm https://copr-be.cloud.fedoraproject.org/results/ycollet/audinux/fedora-44-x86_64/10211402-ecasound/libecasoundc-2.9.3-1.fc44.x86_64.rpm https://copr-be.cloud.fedoraproject.org/results/ycollet/audinux/fedora-44-x86_64/10217269-midish/midish-1.4.1-1.fc44.x86_64.rpm
 
 3. Install Nama and remaining Perl dependencies
 ---------------------------------------------------
@@ -58,17 +62,10 @@ You can now run nama from the command line:
 
     nama
 
-4. Optional MIDI, metronome and GUI
-----------------------------------
+4. Optional metronome and GUI
+-----------------------------
 
-4.1 Midish
-
-Midish provides a complete MIDI sequencer. It is not needed for audio recording.
-
-    curl -fLO https://download.copr.fedorainfracloud.org/results/ycollet/audinux/fedora-43-x86_64/10081788-midish/midish-1.4.1-1.fc43.x86_64.rpm
-    sudo dnf install ./midish-1.4.1-1.fc43.x86_64.rpm
-
-4.2 Klick (metronome)
+4.1 Klick (metronome)
 
 Install klick if you want to play to a metronome track. This also lets you
 refer to timeline positions using bar/beat/tick notation.
@@ -85,7 +82,7 @@ You'll need to compile klick from source:
 
 This installs klick under /usr/local.
 
-4.3 Tk graphical interface
+4.2 Tk graphical interface
 
 Install this to have a simple GUI with a waveform display for easy access
 to common functions. The terminal continues to be available.

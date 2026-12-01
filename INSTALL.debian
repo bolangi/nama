@@ -1,12 +1,12 @@
 Installing Nama on Debian and Debian-based distributions
 ========================================================
 
-You'll need Debian version 13 (Trixie) or later.  This is the current
+You'll need Debian version 13 (Trixie) or later. This is the current
 'stable' release.
 
-The easiest will to install the Debian package. However it will take time
-for Debian Perl Team to update to Nama version 2. When available it will
-install with:
+The easiest will be to install the Debian package. However it will take
+time for Debian Perl Team to update to Nama version 2. When available it
+will install with:
 
     sudo apt install nama
 
