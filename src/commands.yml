@@ -968,7 +968,7 @@ ladspa_register:
 lv2_register:
   type: effect
   what: List installed LV2 plugins
-  short: lvr
+  short: vrg
 list_marks:
   type: mark
   what: List all marks with index, name and their respective positions in time.
@@ -1013,6 +1013,7 @@ previous_mark:
 name_mark:
   type: mark
   what: Give a name to the current mark.
+  short: nnk
   parameters: <string:mark_name>
 modify_mark:
   type: mark

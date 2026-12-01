@@ -4,10 +4,12 @@ track_basics
 track_status
 wav_versions
 transport
+keyboard_modes
 track_fader
 effect_info
 effect_manipulation
 marks
+trimming_audio
 defining_and_positioning_clips
 track_io
 inserts
@@ -91,6 +93,7 @@ track_basics => <<'TRACKBASICS',
       commands in one line of input.
 
    import-audio, import    - Import an audio file, resampling if necessary
+                             You can use <TAB> to complete a filename/directory path
    remove-track            - Remove current track (all WAV files remain)
 TRACKBASICS
 
@@ -120,9 +123,7 @@ Recorded audio files are stored outside of version control; editing
 normally leaves them unchanged.
 
 One version can be selected as the stream source when the track is
-set to PLAY. The version number is zero by default, which means
-select the most recent (highest numbered) take. The bus-version command
-sets the version selection for each track belonging to the current bus.
+set to PLAY. 
 WAV_VERSIONS
 
 transport => <<TRANSPORT,
@@ -141,6 +142,49 @@ transport => <<TRANSPORT,
    bar/beat/tick notations.
 
 TRANSPORT
+
+keyboard_modes => <<'KEYBOARD_MODES',
+These are the default terminal key bindings from namarc. They can be
+customized under 'hotkeys'. Each mode displays a status bar.
+
+   F8,  effect-mode, fxm   - adjust effect parameters
+   F9,  jump-mode,   jmm   - move the playback position
+   F10, bump-mode,   bmm   - move the current mark
+   F7                      - toggle the selected keyboard mode
+   Enter or Escape         - leave keyboard mode and return to the prompt
+
+In jump and bump modes:
+
+   Left / Right            - move backward / forward by one step
+   Down / Up               - move backward / forward by ten steps
+   PageUp / PageDown       - select and jump to previous / next mark
+   Home / End              - jump to beginning / end of audio
+
+Jump mode moves the playback position; bump mode moves the current mark.
+Use PageUp or PageDown to select the mark before bumping it.
+
+In effect mode:
+
+   Left / Right            - decrease / increase the current parameter
+   Down / Up               - decrease / increase it by ten steps
+   Home / End              - select previous / next effect
+   PageUp / PageDown       - select previous / next parameter
+
+In all three modes:
+
+   Insert / Delete         - select previous / next visible track
+   Alt-Left / Alt-Right    - decrease / increase step size
+   Alt-Down / Alt-Up       - change step size by three increments
+   Alt-PageDown            - enter a step size directly
+
+Time steps are in seconds. Effect steps use the parameter's units.
+Jump and bump modes retain separate step sizes; effect step sizes are
+stored separately for each parameter.
+
+F1/F2 (clips) and F3/F4 (edit points) work at the prompt and in jump
+and bump modes. During edit-point capture, Escape stops transport
+and offers to discard unfinished points.
+KEYBOARD_MODES
 
 track_fader => <<'TRACKFADER',
    Track volume/pan fader can be used to change settings for the current track.
@@ -164,9 +208,6 @@ track_fader => <<'TRACKFADER',
    all                      -  end solo and unmute all user tracks
 TRACKFADER
 effect_info => <<'EFFECT_INFO',
-   ladspa-register, lrg     - list LADSPA effects
-   preset-register, prg     - list Ecasound presets
-   ctrl-register, crg       - list Ecasound controllers 
    find-effect, fe          - list available effects matching arguments
                               example: find-effect reverb
    help-effect, he          - full information about an effect 
@@ -174,36 +215,82 @@ effect_info => <<'EFFECT_INFO',
                                 (information about LADSPA plugin 1209)
                               example: help-effect valve
                                 (information about LADSPA plugin valve)
+   ladspa-register, lrg     - list all LADSPA effects
+   lv2-register,    vrg     - list all LV2 effects
+   preset-register, prg     - list all Ecasound presets
+   ctrl-register,   crg     - list all Ecasound controllers 
 EFFECT_INFO
 effect_manipulation => <<'EFFECT_DO',
-   add-effect,     afx           - add an effect to the current track
-                                   Example: afx ea 50 (amplify to 50%, halving signal)
-   add-controller, acl           - add an Ecasound controller to the parameter
-                                   of an effect  
-   insert-effect,  ifx           - insert an effect before another effect
-   modify-effect,  mfx           - set, increment or decrement effect parameter
-   remove-effect,  rfx           - remove an effect or controller
-   add-effect-last, afxl         - add effect to the end of current track effect list
-   bypass-effects, bypass, bfx   - suspend selected effects (current effect by default)
-   restore-effects, bbfx         - restore selected effects (current effect by default)
+   add-effect,      afx           - add an effect to the current track
+                                    Example: afx ea 50 (amplify to 50%, halving signal)
+   add-controller,  acl           - add an Ecasound controller to the parameter
+                                    of an effect  
+   insert-effect,   ifx           - insert an effect before another effect
+   modify-effect,   mfx           - set, increment or decrement effect parameter
+   remove-effect,   rfx           - remove an effect or controller
+   add-effect-last, afxl          - add effect to the end of current track effect list
+   bypass-effects,  bypass, bfx   - suspend selected effects (current effect by default)
+   restore-effects, bbfx          - restore selected effects (current effect by default)
 
-   Use 'bypass all' or 'restore-effects all' for all user effects except vol/pan.
+   Use 'bypass all' (bfx all) or 'restore-effects all' (bbfx all) for all effects except vol/pan.
 EFFECT_DO
 
 marks => <<MARKS,
-   add-mark,      mark, k     - drop mark at current position, with optional name
-   list-marks,    lmk,  lm    - list marks showing index, time, name
-   next-mark,     nmk         - jump to next mark
-   previous-mark, pmk         - jump to previous mark
-   name-mark                 - give a name to current mark
-   to-mark,       tmk,  tom   - jump to a mark by name or index
-   remove-mark,   rmk         - remove current mark
+   add-mark,      mark, k      - drop mark at current position, with optional name
+   list-marks,    lmk, lm      - list marks showing index, time, name
+   next-mark,     nmk          - jump to next mark
+   previous-mark, pmk          - jump to previous mark
+   name-mark      nnk          - give a name to current mark
+   to-mark,       tmk, tom     - jump to a mark by name or index
+   remove-mark,   rmk          - remove current mark
    modify-mark, move-mark, mmk - change the time setting of current mark
 
 Marks belong to the overall timeline, not to a particular
 track. They do not move when a track is repositioned on the
 timeline. 
 MARKS
+
+trimming_audio => <<'TRIMMING_AUDIO',
+Keep selected passages from a recording, for example parts of a lecture
+or a radio program. Clip marks define the passages to keep. The source
+audio file remains unchanged.
+
+Select the source track and WAV version, then listen and mark clips:
+
+   F1                      - mark clip start, prompt for optional name,
+                             then resume playback. F1 also closes a
+							 previous, unfinished clip
+   F2                      - mark clip end without pausing playback
+   SPACE                   - start/stop playback (empty command prompt)
+
+If not specified, clips are named 'clip 1', 'clip 2', etc. 
+Repeat F1/F2 for each passage to keep. These bindings work 
+in all keyboard modes and in the GUI.
+
+Use jump mode (F9) to locate boundaries and bump mode (F10) to adjust
+clip marks precisely. See the keyboard modes topic for navigation and
+step-size keys.
+
+Stop playback, then choose one of these commands:
+
+   join-clips, join <name> - join marked clips from current track into one 
+                             sequence named <name>
+   separate-clips, spc     - create separate virtual tracks for each clip
+   write-clips, wrc        - render the joined/separated clip tracks
+                             to WAV files, with additional encodings from
+                             mixdown_encodings in namarc
+
+Join-clips and separate-clips turn off the source track. Adjust the track 
+levels and other effects before using write-clips.
+
+The GUI CLIPS row provides Start, End, Join, Separate and Write buttons.
+
+For example, mark the passages with F1/F2, stop, then enter:
+
+   join-clips highlights
+   write-clips
+
+TRIMMING_AUDIO
 
 defining_and_positioning_clips => <<'DEFINING_AND_POSITIONING_CLIPS',
    Defining and positioning clips
@@ -311,7 +398,7 @@ bus => <<BUS,
                                    for cello violin bass; move-to-bus Strings
    list-buses, lbs      - list bus data
    remove-bus           - remove a bus
-   bus-version          - select default audiofile version for all tracks on bus
+   bus-version          - select WAV file version for all tracks on bus
 
 BUS
 
@@ -415,14 +502,15 @@ Nama uses git to save project state as a series of commits when commands
 change project state. Tags label particular states for later retrieval.
 
    save <tagname>            - label current snapshot as <tagname>
+   save name.json            - save state as name.json (separate from version control)
    get <tagname>             - checkout project state tagged with <tagname>
+   get name.json             - restore state from name.json (separate from version control)
    branch <branchname>       - switch to branch and load state
    list-branches, lbr        - list branches and tags
    new-branch, nbr           - create a new branch starting at the current 
                                commit or another Git revision
    tag                       - tag current commit with a name and optional message
 
-   'get' accepts a tag or branch name, or a saved .json settings filename.
 VCS
 diagnostics => <<DIAGNOSTICS,
 
@@ -435,6 +523,24 @@ diagnostics => <<DIAGNOSTICS,
 DIAGNOSTICS
 
 edits => <<EDITS,
+
+Edits record replacement audio for a segment of the current track and
+version. Select that track and version, then mark points during playback:
+
+   F3, mark-play-start       - mark playback start; pause for an optional
+                               edit name, then resume if playback was running
+   F4, mark-rec-start        - first F4: mark replacement recording start
+   F4, mark-rec-end          - second F4: mark recording end and stop transport
+   Escape                   - stop and offer to discard unfinished edit points
+
+These keys work in the GUI, at the terminal prompt, and in terminal
+jump and bump modes. Playback start must be at or before recording
+start; recording end must be later than recording start.
+
+After F3, F4, F4, use new-edit to create the edit, record-edit to record
+the replacement, and play-edit to audition it. F4 only marks recording
+boundaries; it does not start recording. Use jump and bump modes to
+navigate and adjust existing edit marks; see the keyboard modes topic.
 
 -  general
 
@@ -484,6 +590,7 @@ advanced => <<'ADVANCED',
 ADVANCED
 
 sequences => <<'SEQUENCES',
+
    new-sequence, nsq          - create a sequence from tracks or clips
    select-sequence, slsq      - select the current sequence
    list-sequences, lsq        - list all sequences
