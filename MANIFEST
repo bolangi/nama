@@ -9,6 +9,7 @@ README.md
 INSTALL.fedora
 INSTALL.debian
 INSTALL.slint
+INSTALL.slack
 script/nama
 t/01_symbols.t
 t/02_assign.t
