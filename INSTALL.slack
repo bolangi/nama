@@ -1,0 +1,91 @@
+Installing Nama on Slackware
+============================
+
+These instructions are for an up-to-date, full Slackware 15.0 installation
+on an Intel/AMD x86_64 computer, with a matching mirror enabled in
+/etc/slackpkg/mirrors.
+
+1. Install dependencies
+-----------------------
+
+Update Slackware:
+
+    sudo slackpkg update gpg
+    sudo slackpkg update
+    sudo slackpkg upgrade-all
+
+Install any audio tools and Perl build tools from the official repository:
+
+    sudo slackpkg install perl gcc make libtool pkg-config git curl ffmpeg 
+
+ Install these additional dependencies from a compatible Slackware 15.0
+third-party binary repository:
+
+cpanminus perl-Module-Build-Tiny perl-Data-Dumper-Concise perl-data-section-simple perl-File-Find-Rule perl-File-HomeDir perl-Image-Size perl-JSON-XS perl-List-MoreUtils perl-List-MoreUtils-XS perl-Parse-RecDescent perl-Role-Tiny perl-Text-Diff perl-Try-Tiny perl-YAML-Tiny libtermkey unibilium ecasound ladspa_sdk lilv midish klick swh-plugins tap_plugins
+
+Standard slackpkg does not install packages from third-party repositories.
+
+The remaining Perl modules will be installed from CPAN in step 2.
+
+Tickit 0.77 needs libtickit 0.4.6 or later. Its CPAN installer can build a
+private copy through Alien::libtickit using the build tools installed above.
+
+2. Install Nama and remaining Perl dependencies
+-----------------------------------------------
+
+Choose either a system-wide installation or an installation under your
+home directory.
+
+2.1 System-wide installation
+
+    sudo cpanm 'Tickit~0.77' 'Object::Pad~0.808' Tickit::Async Tickit::Widgets Tickit::Widget::Scroller File::Copy::Link Audio::Nama
+
+2.2 Home directory installation under $HOME/perl5
+
+Set up local::lib:
+
+    cpanm --local-lib ~/perl5 local::lib
+    eval "$(perl -I"$HOME/perl5/lib/perl5" -Mlocal::lib)"
+
+Then install Nama and its dependencies:
+
+    cpanm 'Tickit~0.77' 'Object::Pad~0.808' Tickit::Async Tickit::Widgets Tickit::Widget::Scroller File::Copy::Link Audio::Nama
+
+For Bash, arrange to load this environment in future terminals:
+
+    echo 'eval "$(perl -I"$HOME/perl5/lib/perl5" -Mlocal::lib)"' >> ~/.bashrc
+
+Other shells may require different startup syntax or a different startup file.
+
+You can now run Nama from the command line:
+
+    nama
+
+3. Optional Tk graphical interface
+----------------------------------
+
+Install this to have a simple GUI with a waveform display for easy access
+to common functions. The terminal continues to be available.
+
+XXX: libsndfile is definitely not needed for GUI, it is probably needed for ecasound
+    sudo slackpkg install ruby gcc make libsndfile
+XXX: We need binary package for Tk
+    sudo cpanm Tk
+    sudo gem install waveform oily_png
+
+    nama -g
+
+4. Mastering plugins
+--------------------
+
+The only addition you'll need is the FIL parametric equalizer.
+
+Build FIL-plugins directly from the author's source archive:
+	sudo slackpkg install gcc-g++ 
+    mkdir -p ~/build/nama-mastering
+    cd ~/build/nama-mastering
+    curl -fLO https://kokkinizita.linuxaudio.org/linuxaudio/downloads/FIL-plugins-0.3.0.tar.bz2
+    tar -xjf FIL-plugins-0.3.0.tar.bz2
+    cd FIL-plugins-0.3.0
+    make
+    sudo install -m 644 filters.so /usr/lib/ladspa/filters.so
