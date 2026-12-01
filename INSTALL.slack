@@ -48,21 +48,11 @@ Refresh the keys and package lists:
 
 Install the available Perl binary packages:
 
-    sudo slapt-get --install cpanminus perl-Module-Build-Tiny perl-Data-Dumper-Concise perl-data-section-simple perl-File-Find-Rule perl-File-HomeDir perl-Image-Size perl-JSON-XS perl-List-MoreUtils perl-List-MoreUtils-XS perl-Parse-RecDescent perl-Role-Tiny perl-Text-Diff perl-Try-Tiny perl-YAML-Tiny
-
-Install the additional audio tools and libraries:
-
     sudo slapt-get --install libtermkey unibilium ecasound ladspa_sdk lilv klick swh-plugins tap_plugins
-
-slapt-get also installs the packages' declared dependencies.
+cpanminus perl-Module-Build-Tiny perl-Data-Dumper-Concise perl-data-section-simple perl-File-Find-Rule perl-File-HomeDir perl-Image-Size perl-JSON-XS perl-List-MoreUtils perl-List-MoreUtils-XS perl-Parse-RecDescent perl-Role-Tiny perl-Text-Diff perl-Try-Tiny perl-YAML-Tiny
 
 Install Midish separately from https://midish.org/, following the
 installation instructions included in its source archive.
-
-The remaining Perl modules will be installed from CPAN in step 2.
-
-Tickit 0.77 needs libtickit 0.4.6 or later. Its CPAN installer can build a
-private copy through Alien::libtickit using the build tools installed above.
 
 2. Install Nama and remaining Perl dependencies
 -----------------------------------------------
