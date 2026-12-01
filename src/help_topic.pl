@@ -2,32 +2,32 @@ $help->{arr_topic}->@* = qw(
 project
 track_basics
 track_status
+track_fader
+track_io
+track_caching
 wav_versions
 transport
+advanced_transport
+marks
 keyboard_modes
-track_fader
+prompt
+extracting_audio
 effect_info
 effect_manipulation
-marks
-trimming_audio
-defining_and_positioning_clips
-track_io
-inserts
-fades
-group
-bus
-mixdown
-prompt
-normalization
-track_caching
 effect_chains
 effect_profiles
-advanced_transport
-version_control
-diagnostics
+bus
+group
+inserts
+fades
 edits
+normalization
+mixdown
+version_control
 advanced
+clips_regions_offsets
 sequences
+diagnostics
                 ) ;
 my $i;
 my @display_index = map{ $help->{index}->{++$i} = $_;  # integer => topic key
@@ -250,7 +250,7 @@ track. They do not move when a track is repositioned on the
 timeline. 
 MARKS
 
-trimming_audio => <<'TRIMMING_AUDIO',
+extracting_audio => <<'EXTRACTING_AUDIO',
 Keep selected passages from a recording, for example parts of a lecture
 or a radio program. Clip marks define the passages to keep. The source
 audio file remains unchanged.
@@ -290,9 +290,9 @@ For example, mark the passages with F1/F2, stop, then enter:
    join-clips highlights
    write-clips
 
-TRIMMING_AUDIO
+EXTRACTING_AUDIO
 
-defining_and_positioning_clips => <<'DEFINING_AND_POSITIONING_CLIPS',
+clips_regions_offsets => <<'CLIPS_REGIONS_OFFSETS',
    Defining and positioning clips
 
    set-region,    srg      - reduce current track to a playable region, a clip
@@ -300,7 +300,7 @@ defining_and_positioning_clips => <<'DEFINING_AND_POSITIONING_CLIPS',
    remove-region, rrg      - remove region definition or clip
    shift-track,   shift    - set timeline position for track or region to play
    unshift-track, unshift  - set timeline position to zero for a track or region
-DEFINING_AND_POSITIONING_CLIPS
+CLIPS_REGIONS_OFFSETS
 
 track_io => <<'TRACKIO',
    Track inputs and outputs are set by source and send commands, 
@@ -606,7 +606,6 @@ sequences => <<'SEQUENCES',
 A sequence plays its items consecutively. An item may be a track, which
 plays its entire WAV file, or a clip, which plays only its defined region.
 SEQUENCES
-
    
 );
 # print values $help->{topic}->%*;
