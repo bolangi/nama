@@ -14,7 +14,8 @@ Update Fedora:
 
 Install the audio tools, Perl build tools, and available Perl dependencies:
 
-    sudo dnf install perl perl-devel perl-App-cpanminus perl-ExtUtils-MakeMaker perl-Module-Build perl-Module-Build-Tiny gcc make libtool pkgconf-pkg-config libtickit-devel libtermkey-devel unibilium-devel ladspa lilv git curl ffmpeg-free perl-Data-Dumper-Concise perl-Data-Section-Simple perl-File-Find-Rule perl-File-HomeDir perl-Git-Repository perl-Graph perl-Image-Size perl-IO-Async perl-JSON-XS perl-List-MoreUtils perl-Object-Pad perl-Parse-RecDescent perl-Path-Tiny perl-Role-Tiny perl-SUPER perl-Text-Diff perl-Text-Format perl-Try-Tiny perl-YAML-Tiny
+    sudo dnf install perl perl-devel perl-App-cpanminus perl-ExtUtils-MakeMaker perl-Module-Build perl-Module-Build-Tiny gcc make libtool pkgconf-pkg-config libtickit-devel libtermkey-devel unibilium-devel ladspa lilv git curl ffmpeg-free perl-Data-Dumper-Concise perl-Data-Section-Simple perl-File-Find-Rule perl-File-HomeDir perl-Git-Repository perl-Graph perl-Image-Size perl-IO-Async perl-JSON-XS perl-List-MoreUtils perl-Object-Pad perl-Parse-RecDescent perl-Path-Tiny perl-Role-Tiny perl-SUPER perl-Text-Diff perl-Text-Format perl-Try-Tiny perl-YAML-Tiny ladspa-fil-plugins ladspa-swh-plugins ladspa-tap-plugins
+
 
 The remaining Perl modules will be installed from CPAN in step 4. 
 
