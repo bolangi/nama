@@ -68,35 +68,8 @@ to common functions. The terminal continues to be available.
 
     nama -g
 
-4. RtMidi support (experimental, not necessary for using MIDI with Nama)
-------------------------------------------------------------------------
-
-RtMidi support is experimental and is not necessary for using MIDI with Nama.
-
-First build the native library:
-
-    sudo slapt-get --install cmake alsa-lib
-    mkdir -p ~/build
-    cd ~/build
-    git clone --depth 1 --branch 6.0.0 https://github.com/thestk/rtmidi.git rtmidi-6.0.0
-    cmake -S rtmidi-6.0.0 -B rtmidi-6.0.0/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr/local -DCMAKE_INSTALL_LIBDIR=lib64 -DBUILD_SHARED_LIBS=ON -DRTMIDI_API_ALSA=ON -DRTMIDI_API_JACK=OFF
-    cmake --build rtmidi-6.0.0/build
-    sudo cmake --install rtmidi-6.0.0/build
-    sudo ldconfig /usr/local/lib64
-
-Then install the Perl modules. For a home-directory installation:
-
-    export PKG_CONFIG_PATH="/usr/local/lib64/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
-    cpanm MIDI::RtController MIDI::RtMidi::Util
-
-For a system-wide installation:
-
-    sudo env PKG_CONFIG_PATH="/usr/local/lib64/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}" cpanm MIDI::RtController MIDI::RtMidi::Util
-
-The native library is built here with ALSA MIDI support.
-
-5. Mastering plugins
------------------------------------------
+4. Mastering plugins
+--------------------
 
 The only addition you'll need is the FIL parametric equalizer.
 
