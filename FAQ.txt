@@ -50,6 +50,12 @@ Q: I can't live without visual metering.
   ballistics). The beauty of the Linux audio ecosystem is
   that one program, such as Nama, needn't do everything.
 
+Q: What about a waveform display?
+
+* Start Nama with the -g option to get a simple GUI with a
+  waveform display you can click on to set the playback
+  position. It also shows clip definitions.
+
 Q: Is this vibe coded, AI slop?
 
 * No, the program was developed from a trivial
