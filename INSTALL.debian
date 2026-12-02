@@ -23,8 +23,10 @@ To enable the Tk graphical interface:
 
 2. Install Nama
 
-You can install Nama either as root, for system-wide use, or under your
-home directory.
+For Nama and other perl modules unavailable as distribution packages,
+choose either a system-wide installation or an installation under your home
+directory. Installing under your home directory keeps these libraries
+entirely separate from system-managed modules.
 
 2.1 System-wide installation
 

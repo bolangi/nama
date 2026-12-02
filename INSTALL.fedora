@@ -29,11 +29,13 @@ For Fedora 44:
 
     sudo dnf install https://copr-be.cloud.fedoraproject.org/results/ycollet/audinux/fedora-44-x86_64/10211402-ecasound/ecasound-2.9.3-1.fc44.x86_64.rpm https://copr-be.cloud.fedoraproject.org/results/ycollet/audinux/fedora-44-x86_64/10211402-ecasound/libecasoundc-2.9.3-1.fc44.x86_64.rpm https://copr-be.cloud.fedoraproject.org/results/ycollet/audinux/fedora-44-x86_64/10217269-midish/midish-1.4.1-1.fc44.x86_64.rpm
 
-3. Install Nama and remaining Perl dependencies
----------------------------------------------------
+3. Install Nama
+---------------
 
-Choose either a system-wide installation or an installation under your
-home directory.
+For Nama and other perl modules unavailable as distribution packages,
+choose either a system-wide installation or an installation under your home
+directory. Installing under your home directory keeps these libraries
+entirely separate from system-managed modules.
 
 3.1 System-wide installation
 

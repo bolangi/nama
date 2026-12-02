@@ -53,11 +53,13 @@ Install the available binary packages:
 Install Midish separately from https://midish.org/, following the
 installation instructions included in its source archive.
 
-2. Install Nama and remaining Perl dependencies
+2. Install Nama
 -----------------------------------------------
 
-Choose either a system-wide installation or an installation under your
-home directory.
+For Nama and other perl modules unavailable as distribution packages,
+choose either a system-wide installation or an installation under your home
+directory. Installing under your home directory keeps these libraries
+entirely separate from system-managed modules.
 
 2.1 System-wide installation
 

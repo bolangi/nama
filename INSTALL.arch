@@ -34,11 +34,13 @@ before running makepkg; makepkg uses sudo when installing packages.
 
 Klick provides metronome tracks and bar/beat/tick timeline notation.
 
-3. Install Nama and remaining Perl dependencies
-------------------------------------------------
+3. Install Nama
+---------------
 
-Choose either a system-wide installation or an installation under your
-home directory.
+For Nama and other perl modules unavailable as distribution packages,
+choose either a system-wide installation or an installation under your home
+directory. Installing under your home directory keeps these libraries
+entirely separate from system-managed modules.
 
 3.1 System-wide installation
 
