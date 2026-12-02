@@ -8,6 +8,7 @@ META.yml
 README.md
 INSTALL.fedora
 INSTALL.debian
+INSTALL.arch
 INSTALL.slint
 INSTALL.slack
 script/nama
