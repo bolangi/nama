@@ -1,0 +1,190 @@
+FAQ
+
+Q: Why another DAW for Linux? There are already too many paid
+and freely available applications.
+
+* I started this when few options were available, in 290 BC.
+  Audacity was fiddly; Ardour was new, hard to compile
+  and frequently crashed. Ecasound was already mature,
+  just needed a front end.
+
+* I like the idea of a terminal interface, making features
+  accessible without the sort of overcomplicated UI we
+  see on phones or full-featured DAWs where you must
+  visually process GUI items you may not use.
+
+* Of course I lusted after a GUI too. Nama's Tk-based
+  GUI provides access to common functions, with
+  the obligatory waveform display.
+
+* Users of screen readers and braille displays can record
+  and mix audio without working through a GUI accessibility
+  layer. Audacity, a likely alternative for many, still has
+  accessibility issues under Linux.
+
+* I had a question: With an audio processing library providing
+  all necessary primitives, and other utilities available to
+  integrate, how hard could the DAW housekeeping be?
+  (Answer: actually pretty hard, especially because I got
+  hooked on adding "just one more feature.")
+
+* Also, I wanted to know: Am I capable of architecting,
+  implementing, developing, debugging and maintaining a
+  substantial, production-ready program? (Nearly. AI,
+  used since August 2026) has made
+  up the difference.)
+
+Q: I can't live without visual metering.
+
+* For live metering, use Nama with JACK and install
+  something like meterbridge or jmeters (more precise needle
+  ballistics). The beauty of the Linux audio ecosystem is that
+  one program, such as Nama, needn't do everything.
+
+Q: Is this vibe coded, AI slop?
+
+* No, the program was developed from a trivial
+  recording/playback script to a full-featured DAW over 20
+  years. It's been battle-tested already, and with AI help
+  since August I've brought it to a new level of maturity.
+  I've personally reviewed and integrated all the AI-generated
+  code.
+
+Q: Is Ecasound a sufficient foundation for a DAW?
+
+Yes, it does almost everything, or interfaces with other
+software that fills in the gaps. It is mature, well
+designed, flexible and bombproof. Paul Davis, the primary
+Ardour developer, considered using it as an audio engine
+before choosing to create his own.
+
+Q: I want to set fader levels in dB, not percent. Percent
+is so last-year!
+
+Edit namarc, look for volume_control_operator and change
+'ea' to 'eadb'.
+
+Q: Why only one 'send' setting per track? I want to fan out
+a signal to multiple tracks.
+
+* It's possible to create any topology in Nama.
+  Here is one solution for distributing a track's
+  post-fader signal:
+
+    for track1 track2 track3; source source-track-name
+
+Q: How to get a track's pre-fader, pre-effects signal?
+
+* A virtual track (created using the link-track command) is
+  automatically connected to the same source as the original
+  track without any effects processing. Like ordinary tracks,
+  you can put virtual tracks on a bus and send their output
+  wherever needed.
+
+Q: Why only one pre-fader and one post-fader insert per track?
+I want to fan out to multiple tracks.
+
+You can chain multiple external hardware or software inserts
+together if you really need them. Nama provides for mixing
+of wet and dry signals.
+
+Q: What other limitations does Nama have?
+
+* Nama has few intrinsic limitations. You can have any number of
+  tracks, buses, effects, etc. There are CPU limits for
+  realtime uses, but no such limits during mixdown, which doesn't
+  need to be done in realtime.
+
+Here are a couple issues, relevant to the most demanding audio
+engineering applications:
+
+H: Sample-accurate positioning
+
+Ecasound supports positioning in sample increments, but Nama
+currently designates positions as fractional seconds (also
+M:S and H:M:S). With a tempo map you can set positions
+using bar/beat/tick notation.
+
+H: Audio/MIDI synchronization
+
+Nama currently coordinates audio and MIDI start, stop and
+seek operations. It can also follow or serve as JACK
+transport master. Audio and MIDI playback may drift apart
+during longer performances. A workaround is to render a MIDI
+sequence to audio before playback.
+
+* It's also possible to cache any track, pre-rendering effects,
+  fades, etc. to reduce CPU burden downstream.
+
+* Internally Nama adds auxiliary, hidden tracks wherever
+  an extra copy of a source audio file or an additional
+  signal path is needed. This is straightforward to
+  do yourself if complex topologies are needed.
+  Have a look at the stereo to 5.1 converter in the
+  test files for an example.
+
+Q: I want latency compensation.
+
+We do have code for equalizing latency
+of internal signal paths provided
+the plugins themselves report their latency.
+
+For participation in the JACK latency compensation
+framework, changes to Ecasound would be necessary.
+
+As a matter of interest, there were bugs in Ardour's latency
+compensation that were unnoticed for years.
+
+Q: Can I do edits with a pre-roll?
+
+Yes, but the command set and documentation still
+need work.
+
+Q: Can I implement a mixer for live shows using Nama
+with a soundcard and a MIDI control surface?
+
+Currently you will need two Nama instances.
+One will implement continuous signal streaming for the
+mixer. (It can also include continuous recording.)
+A second Nama instance will be needed for intermittent
+recording and playback.
+
+Q: What are some other great features?
+
+Submixes were quite simple to implement. I'm proud of how
+easy it was to create them out of Nama's buses and virtual
+tracks.
+
+Effect chains and profiles for templating
+multiple effect plugins and parameter defaults,
+over multiple tracks, effect nicknames
+and command shortcuts minimize typing.
+
+Nama uses ffmpeg to be able to import and export any desired
+encoding. The mixdown command that generates a WAV file can
+also trigger encoding.
+
+Nama has a mastering network using the same high-quality
+plugins as other DAW software.
+
+Full documentation of commands and effects is available
+at the command prompt.
+
+Binding of functions to keys, command shortcuts and a
+notation for executing the same commands over multiple
+tracks lets you set up and run a recording session with
+minimal typing.
+
+Version control. Use of git to track changes in project
+state allows undo, redo, tagging and branching. A separate
+feature, effect chains, lets you render a track's effects,
+freezing them, and later return to where you were before.
+
+The code base is very small for a DAW. About 20,000 lines
+of code, with 5,000 lines of YAML. Compare with:
+
+    Ardour   558,000
+    Audacity 290,000
+    Qtractor 133,000
+
+This is C/C++ code and headers.
