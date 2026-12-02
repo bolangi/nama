@@ -19,20 +19,15 @@ Install the audio tools, Perl build tools, and available Perl dependencies:
 2. Install Ecasound and Midish
 ------------------------------
 
-Make a directory for the downloaded RPMs:
-
-    mkdir -p ~/Downloads/nama-rpms
-    cd ~/Downloads/nama-rpms
-
-Download Ecasound and its C interface library
+Install Ecasound, its C interface library, and Midish:
 
 For Fedora 43:
 
-sudo dnf install https://download.copr.fedorainfracloud.org/results/ycollet/audinux/fedora-43-x86_64/09692330-ecasound/ecasound-2.9.3-1.fc43.x86_64.rpm https://download.copr.fedorainfracloud.org/results/ycollet/audinux/fedora-43-x86_64/09692330-ecasound/libecasoundc-2.9.3-1.fc43.x86_64.rpm https://download.copr.fedorainfracloud.org/results/ycollet/audinux/fedora-43-x86_64/10081788-midish/midish-1.4.1-1.fc43.x86_64.rpm
+    sudo dnf install https://download.copr.fedorainfracloud.org/results/ycollet/audinux/fedora-43-x86_64/09692330-ecasound/ecasound-2.9.3-1.fc43.x86_64.rpm https://download.copr.fedorainfracloud.org/results/ycollet/audinux/fedora-43-x86_64/09692330-ecasound/libecasoundc-2.9.3-1.fc43.x86_64.rpm https://download.copr.fedorainfracloud.org/results/ycollet/audinux/fedora-43-x86_64/10081788-midish/midish-1.4.1-1.fc43.x86_64.rpm
 
 For Fedora 44:
 
-sudo dnf install https://copr-be.cloud.fedoraproject.org/results/ycollet/audinux/fedora-44-x86_64/10211402-ecasound/ecasound-2.9.3-1.fc44.x86_64.rpm https://copr-be.cloud.fedoraproject.org/results/ycollet/audinux/fedora-44-x86_64/10211402-ecasound/libecasoundc-2.9.3-1.fc44.x86_64.rpm https://copr-be.cloud.fedoraproject.org/results/ycollet/audinux/fedora-44-x86_64/10217269-midish/midish-1.4.1-1.fc44.x86_64.rpm
+    sudo dnf install https://copr-be.cloud.fedoraproject.org/results/ycollet/audinux/fedora-44-x86_64/10211402-ecasound/ecasound-2.9.3-1.fc44.x86_64.rpm https://copr-be.cloud.fedoraproject.org/results/ycollet/audinux/fedora-44-x86_64/10211402-ecasound/libecasoundc-2.9.3-1.fc44.x86_64.rpm https://copr-be.cloud.fedoraproject.org/results/ycollet/audinux/fedora-44-x86_64/10217269-midish/midish-1.4.1-1.fc44.x86_64.rpm
 
 3. Install Nama and remaining Perl dependencies
 ---------------------------------------------------
@@ -92,7 +87,7 @@ to common functions. The terminal continues to be available.
 
     nama -g    
 
-4.4 RtMidi support (experimental, not necessary for using MIDI with Nama)
+4.3 RtMidi support (experimental, not necessary for using MIDI with Nama)
 
     sudo dnf install rtmidi-devel pkgconf-pkg-config
     sudo cpanm MIDI::RtController MIDI::RtMidi::Util
