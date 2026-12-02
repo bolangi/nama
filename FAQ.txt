@@ -166,20 +166,23 @@ mixer.
 
 Q: I must have VST3 plugins.
 
-It should be feasible to use the Carla effects host to
-expose VST3 plugins as an LV2 plugin available to Ecasound,
-however this feature is considered experimental. We do have
-LADSPA and LV2 plugins in the hundreds, many
-developed by experts in audio engineering and digital
-signal processing. Ecasound itself provides numerous
-effects and parameter control functions.
+Docs for the Carla effects host say it can expose a VST3
+plugin as an LV2 plugin. This would make it available to
+Ecasound, however the feature is considered experimental.
+We do have LADSPA and LV2 plugins in the hundreds, many
+developed by experts in audio engineering and digital signal
+processing. Ecasound itself provides numerous effects and
+parameter control functions.
 
 Q: Can I run Nama on MacOS?
 
 In theory, yes. Ecasound, JACK and Midish (for MIDI) compile
-on MacOS; Nama is implemented in Perl (groan if you like :-)
-which is also available there. I can imagine issues with how
-Nama detects plugins. Testing would be up to you.
+on MacOS; Nama is implemented in Perl which is also
+available there. I can imagine issues with how Nama detects
+plugins. Testing would be up to you. (Side note: if you
+groan at the mention of Nama's implementation language,
+it means you haven't experienced the power and elegance of
+Modern Perl :-) 
 
 Q: What are some other great features?
 
