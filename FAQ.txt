@@ -36,7 +36,7 @@ and freely available applications.
   accustomed to. Most functions require only a few
   keystrokes. 
 
-* ama's Tk-based GUI provides access to common functions,
+* Nama's Tk-based GUI provides access to common functions,
   with the obligatory waveform display. (The dated -- some
   call it "classic" -- look of the widget set comes at no
   extra charge ;-)
