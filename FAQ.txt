@@ -61,10 +61,10 @@ Q: I must have VST3 plugins.
 Use Carla to host them. Carla exposes its plugins
 to applications via JACK. 
 
-Docs for the Carla effects host say it can expose a VST3
-plugin as an LV2 plugin. This would make it available
-directly to Ecasound (and hence Nama) however the feature is
-considered experimental.
+Docs for Carla say it can expose a VST3 plugin as an LV2
+plugin. This would make it available directly to Ecasound
+(and hence Nama) however the feature is considered
+experimental.
 
 For common purposes, we have LADSPA and LV2 plugins in the
 hundreds, many developed by experts in audio engineering and
