@@ -1,33 +1,32 @@
 ### customize.pl - user code
 
-# test this by typing:
+# validate the syntax by typing:
 #
-#     perl customize.pl
-#
-# or, if you are running from your build directory, e.g.
-#
-#     perl -I ~/build/nama/lib customize.pl
+#     perl -c customize.pl
 
-[% qx(cat ./perl_version) %]
-use Audio::Nama::Globals qw(:all);
+use v5.34;
+use Audio::Nama::Globals qw($this_track); # qw(:all) is broadest
 
 my @user_customization = (
 
-# prompt => sub { 
-# 	no warnings 'uninitialized';
-# 	join ' ', 'nama', git_branch_display(), bus_track_display(), '> ' 
-# },
-
-## user defined commands
-
 commands => 
 	{
+
+		# display text
+		
 		# usage: greet <name> <adjective>
+		
 		greet => sub { 
 				my ($name,$adjective) = @_;
 				::notify("Hello $name! You look $adjective today!!");
 		},
+
+		# don't check if JACK is running
+		
 		disable_jack_polling => sub{ stop_event('poll_jack')},
+
+		# give the current track audiofile version, 
+		# such as synth_1.wav, its own track
 
 		promote_current_version => sub {
 				my $v = $this_track->playback_version;
@@ -37,3 +36,4 @@ commands =>
 	},
 
 );
+
