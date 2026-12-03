@@ -121,19 +121,20 @@
 <div class="answer">
 <p>We do have code (not currently active) for equalizing latency of internal signal paths provided the plugins themselves report their latency.</p>
 <p>For participation in the JACK latency compensation framework, changes to Ecasound would be necessary; it seems that a small hack could make it possible. If you need this, you&#39;re probably already using Ardour.</p>
-<p>As a matter of interest, there were bugs in Ardour&#39;s latency compensation that were unnoticed for years.</p>
+<p>As a matter of interest, there were bugs in Ardour&#39;s latency compensation that went unnoticed for years.</p>
 </div>
 </details>
 <details>
 <summary><span class="toggle" aria-hidden="true"></span><h2>Can I do edits with a pre-roll?</h2></summary>
 <div class="answer">
-<p>Nama has had the mechanism for doing edits since 2010. A new terminal library (libtickit) adopted in version 2 has made this feature much simpler to do.</p>
+<p>Nama has had the mechanism for doing edits since 2010. Key bindings available through a new terminal library adopted in version 2 has made this feature much easier to use. You set it up once and repeat as many times as you need to get it right.</p>
 </div>
 </details>
 <details>
-<summary><span class="toggle" aria-hidden="true"></span><h2>Can I implement a mixer for live shows using Nama with a soundcard and a MIDI control surface?</h2></summary>
+<summary><span class="toggle" aria-hidden="true"></span><h2>Can I implement a mixer using Nama with a soundcard and a MIDI control surface?</h2></summary>
 <div class="answer">
-<p>One Nama instance can provide continuous mixing and recording. Convenience features for associating plugin parameters to buttons and sliders on the control surface would help. Use a second Nama instance if you also need intermittent recording or playback without interrupting the mixer.</p>
+<p>One Nama instance can perform continuous mixing and recording with faders and effects controlled by MIDI.</p>
+<p>Use a second Nama instance if you also need intermittent recording or playback without interrupting the mixer. Helpers for associating plugin parameters with MIDI controls are a TODO item.</p>
 </div>
 </details>
 <details>
@@ -151,9 +152,9 @@
 <li>Nama can import and export a wide range of audio encodings using ffmpeg. Encoding can trigger automatically on mixdown.</li>
 <li>Nama has a mastering network using the same high-quality plugins as other DAW software.</li>
 <li>Full documentation of commands and effects is available at the command prompt.</li>
-<li>Binding of functions to keys, command shortcuts and a notation for executing the same commands over multiple tracks and effects lets you set up and run a recording session with minimal typing.</li>
+<li>Binding of functions to keys, command shortcuts and a notation for executing the same commands over multiple tracks and effects lets you set up and run a recording session with minimal typing. Special keyboard modes allow fine tuning of timeline positions and effect parameters using cursor keys.</li>
 <li>Version control. Git tracks changes in project state, allowing undo, redo, tagging and branching. Track caching lets you pre-render a track&#39;s effects to avoid realtime processing, then restore the original audio and effects when needed.</li>
-<li>See-through design. The chain setups (audio network definitions used by Ecasound) are available for inspection with the &#39;chains&#39; command. Nothing is hidden. If you ever encounter an issue with Ecasound, you can run it in a separate terminal with various levels of debugging enabled. Nama also has logging available; no screenshots required.</li>
+<li>See-through design. Chain setups (the audio network definitions used by Ecasound) are available for inspection with the &#39;chains&#39; command. Nothing is hidden. If you ever encounter an issue with Ecasound, you can run it in a separate terminal with various levels of debugging enabled. Nama also has logging available; no screenshots required.</li>
 <li>The Nama code base is very small for a DAW, even if we include the external audio engine and MIDI sequencer (which I don&#39;t have to maintain.) Compare that with the line counts for C/C++ code and headers in other popular open-source DAW applications (according to ChatGPT when asked in November 2026):</li>
 </ul>
 <div style="margin-left: 2em;">

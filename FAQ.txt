@@ -160,23 +160,26 @@ that a small hack could make it possible. If you need this,
 you're probably already using Ardour.
 
 As a matter of interest, there were bugs in Ardour's latency
-compensation that were unnoticed for years.
+compensation that went unnoticed for years.
 
 Q: Can I do edits with a pre-roll?
 
-Nama has had the mechanism for doing edits since 2010. A new
-terminal library (libtickit) adopted in version 2 has made
-this feature much simpler to do.
+Nama has had the mechanism for doing edits since 2010. Key
+bindings available through a new terminal library adopted in
+version 2 has made this feature much easier to use. You set
+it up once and repeat as many times as you need to get it
+right. 
 
-Q: Can I implement a mixer for live shows using Nama
-with a soundcard and a MIDI control surface?
+Q: Can I implement a mixer using Nama with a soundcard and a
+MIDI control surface?
 
-One Nama instance can provide continuous mixing and
-recording. Convenience features for associating plugin
-parameters to buttons and sliders on the control surface
-would help. Use a second Nama instance if you also need
-intermittent recording or playback without interrupting the
-mixer.
+One Nama instance can perform continuous mixing and
+recording with faders and effects controlled by MIDI.
+
+Use a second Nama instance if you also need intermittent
+recording or playback without interrupting the mixer.
+Helpers for associating plugin parameters with MIDI controls
+are a TODO item. 
 
 Q: Can I run Nama on MacOS?
 
@@ -212,7 +215,9 @@ Q: What are some other great features?
 * Binding of functions to keys, command shortcuts and a
   notation for executing the same commands over multiple
   tracks and effects lets you set up and run a recording
-  session with minimal typing.
+  session with minimal typing. Special keyboard modes
+  allow fine tuning of timeline positions and effect
+  parameters using cursor keys.
 
 * Version control. Git tracks changes in project state,
   allowing undo, redo, tagging and branching.  Track caching
@@ -220,7 +225,7 @@ Q: What are some other great features?
   processing, then restore the original audio and effects
   when needed.
 
-* See-through design. The chain setups (audio network
+* See-through design. Chain setups (the audio network
   definitions used by Ecasound) are available for inspection
   with the 'chains' command. Nothing is hidden. If you ever
   encounter an issue with Ecasound, you can run it in a
