@@ -207,7 +207,7 @@ ident: /[-\w]+/  #| <error: illegal name!>
 					 # new_effect_chain add_effect_chain list_effect_chains
 					 # delete_effect_chain 
 
-save_target: /[-:\w.]+/
+save_target: /[-\w.]+/
 decimal_seconds: /\d+(\.\d+)?/ 
 marktime: /\d+\.\d+/ # decimal required
 markname: alphafirst { 
