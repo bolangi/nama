@@ -81,17 +81,3 @@ to common functions. The terminal continues to be available.
     sudo gem install waveform oily_png
 
     nama -g
-
-5. RtMidi support (experimental, not necessary for using MIDI with Nama)
------------------------------------------------------------------------
-
-    sudo pacman -S --needed rtmidi
-
-For a home directory installation, use the local::lib environment from
-section 3.2:
-
-    cpanm MIDI::RtController MIDI::RtMidi::Util
-
-For a system-wide installation:
-
-    sudo cpanm MIDI::RtController MIDI::RtMidi::Util

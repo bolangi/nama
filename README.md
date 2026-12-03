@@ -32,8 +32,8 @@ mark positions and tweaking effect parameters.
 The help system provides searchable access to documentation
 for all Nama commands and shortcuts, and for LADSPA, LV2 and
 Ecasound effects. In addition to executing its own commands,
-Nama will pass commands to Ecasound, the MIDI sequencers,
-the perl interpreter and the shell. 
+Nama will pass commands to Ecasound, the midish MIDI
+sequencer, the perl interpreter and the shell.
 
 Nama has several templating options for project reuse:
 Effect chains are presets for one or more effects. Effect

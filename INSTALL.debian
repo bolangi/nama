@@ -43,8 +43,3 @@ For Bash, arrange to load this environment in future terminals:
     echo 'eval "$(perl -I"$HOME/perl5/lib/perl5" -Mlocal::lib)"' >> ~/.bashrc
 
 Other shells may require different startup syntax or a different startup file.
-
-3. To use RtMidi (experimental, not necessary for using MIDI with Nama)
-
-    sudo apt install librtmidi-dev pkg-config
-    cpanm MIDI::RtController MIDI::RtMidi::Util

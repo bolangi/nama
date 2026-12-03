@@ -42,7 +42,6 @@ enables C<undo> and C<redo> commands. Projects can be
 managed using branches and tags. 
 
 Nama supports MIDI sequencer functionality via midish. 
-An alternative MIDI frame is available through MIDI::RtMidi. 
 
 =head2 Presets and templates
 
@@ -179,10 +178,8 @@ C<nama Untitled Strings/violin E<gt>>
 At the prompt, you can enter Nama and Ecasound commands, Perl code
 preceded by C<eval> or shell code preceded by C<!>.
 
-You can also enter commands for the midish sequencer 
-by prefixing 'midi' or for the rtmidi framework by
-prefixing 'rtmidi'. You can set midi or rtmidi modes to enter
-these commands without a prefix.
+Prefix commands for the midish sequencer with C<midi>, or
+use C<midi-mode> to enter them without a prefix.
 
 Multiple commands on a single line are allowed if delimited
 by semicolons. Usually the lines are split on semicolons and

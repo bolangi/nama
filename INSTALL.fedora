@@ -87,9 +87,4 @@ to common functions. The terminal continues to be available.
     sudo dnf install perl-Tk ruby rubygems ruby-devel gcc make libsndfile-devel redhat-rpm-config
     sudo gem install waveform oily_png
 
-    nama -g    
-
-4.3 RtMidi support (experimental, not necessary for using MIDI with Nama)
-
-    sudo dnf install rtmidi-devel pkgconf-pkg-config
-    sudo cpanm MIDI::RtController MIDI::RtMidi::Util
+    nama -g
