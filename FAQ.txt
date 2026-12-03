@@ -157,8 +157,8 @@ compensation that went unnoticed for years.
 Q: Can I do edits with a pre-roll?
 
 Nama has had the mechanism for doing edits since 2010. Recent
-key bindings make this feature much easier to use. Further
-improvements are forthcoming.
+key bindings make this feature much easier to use, although
+the workflow can still be improved.
 
 Q: Can I implement a mixer using Nama with a soundcard and a
 MIDI control surface?
@@ -172,6 +172,11 @@ recording or playback without interrupting the mixer.
 
 Helpers for associating plugin parameters with MIDI controls are
 a TODO item. 
+
+Q: How can I install it?
+
+The README links to install guides for Debian, Fedora,
+Arch, Slackware and Slint.
 
 Q: Can I run Nama on MacOS?
 
