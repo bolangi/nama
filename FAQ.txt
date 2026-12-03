@@ -9,17 +9,19 @@ and freely available applications.
   crashed. Ecasound was already mature, just needed a front
   end.
 
-* I like the idea of a terminal interface, making features
-  accessible without the sort of overcomplicated UI we see
-  on phones or full-featured DAWs -- where you must visually
-  process GUI items you may not use; you must remember
-  location as well as function; and it can be difficult to
-  distinguish between active buttons and display items.
+* The terminal interface makes features accessible without
+  the sort of overcomplicated UI we see on phones or
+  full-featured DAWs -- where you must visually process GUI
+  items you may not use; you must remember location as well
+  as function; and it can be difficult to distinguish
+  between active buttons and display items.
 
 * Although Nama has hundreds of commands, you mostly use a
   small subset, which is all you have to remember (or can
   check using the built-in help.) You only pay for what you
   use.
+
+* It can run in a console; doesn't require X or wayland.
 
 * Of course I lusted after a GUI too, so Nama's Tk-based GUI
   provides access to common functions, with the obligatory
