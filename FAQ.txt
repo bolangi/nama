@@ -16,12 +16,12 @@ and freely available applications.
   location as well as function; and it can be difficult to
   distinguish between active buttons and display items.
 
-  Although Nama has hundreds of commands, you mostly use a
+* Although Nama has hundreds of commands, you mostly use a
   small subset, which is all you have to remember (or can
   check using the built-in help.) You only pay for what you
   use.
 
-* Of course I lusted after a GUI too. Nama's Tk-based GUI
+* Of course I lusted after a GUI too, so Nama's Tk-based GUI
   provides access to common functions, with the obligatory
   waveform display. (The dated -- some call it "classic" --
   look of the widget set comes at no extra charge ;-)
@@ -35,44 +35,59 @@ and freely available applications.
   providing all necessary primitives and other utilities
   available to integrate, how hard could DAW housekeeping
   be?  (Answer: actually pretty hard, lots of refactors were
-  needed, and I got hooked on adding "just one more
+  needed... and I got hooked on adding "just one more
   feature.")
 
 * Also, I wanted to know: Am I capable of architecting,
-  implementing, developing, debugging and maintaining a
-  substantial, production-ready program? (Answer: nearly.
-  AI, in use since August 2026, has made up the difference.)
+  implementing, debugging and maintaining a substantial,
+  production-ready program? (Answer: nearly.  AI, used for
+  Nama since August 2026, has made up the difference.)
 
 Q: I can't live without visual metering.
 
-* For live metering, use Nama with JACK and install
-  something like meterbridge or jmeters (with analog needle
-  ballistics). The beauty of the Linux audio ecosystem is
-  that one program, such as Nama, needn't do everything.
+For live metering, use Nama with JACK and install something
+like meterbridge or jmeters (analog needle ballistics). The
+beauty of the Linux audio ecosystem is that one program,
+such as Nama, needn't do everything.
 
 Q: What about a waveform display?
 
-* Start Nama with the -g option to get a simple GUI with a
-  waveform display you can click on to set the playback
-  position. It also shows clip definitions.
+Start Nama with the -g option to get a simple GUI with a
+waveform display you can click on to set the playback
+position. It also shows clip definitions.
+
+Q: I must have VST3 plugins.
+
+Use Carla to host them. Carla exposes its plugins
+to applications via JACK. 
+
+Docs for the Carla effects host say it can expose a VST3
+plugin as an LV2 plugin. This would make it available
+directly to Ecasound (and hence Nama) however the feature is
+considered experimental.
+
+For common purposes, we have LADSPA and LV2 plugins in the
+hundreds, many developed by experts in audio engineering and
+digital signal processing. Ecasound itself provides numerous
+effects and parameter control functions.
 
 Q: Is this vibe coded, AI slop?
 
-* No, the program was developed from a trivial
-  recording/playback script to a full-featured DAW over 20
-  years. It's been battle-tested, and with AI help since
-  August has reached new level of maturity. I've personally
-  reviewed and integrated all AI-generated code.
+No, the program was developed from a trivial
+recording/playback script to a full-featured DAW over 20
+years. It's been battle-tested, and with AI help since
+August has reached new level of maturity. I've personally
+reviewed and integrated all AI-generated code.
 
 Q: Is Ecasound a sufficient foundation for a DAW?
 
 Yes, it does almost everything, or works with other software
 filling the gaps. It is mature, well designed, flexible and
-bombproof. (I haven't seen the test suite, but according to
+bombproof. I haven't seen the test suite, but according to
 the author, Kai Vehmanen, its torture testing far exceeds
-actual usage scenarios.) Paul Davis, the primary Ardour
+actual usage scenarios. Paul Davis, the primary Ardour
 developer, considered using Ecasound as an audio engine
-before choosing to create his own. (Source: Linux audio
+before choosing to create his own. (Source: Linux Audio
 mailing list.)
 
 Q: I want to set fader levels in dB, not percent. Percent
@@ -84,20 +99,21 @@ Edit namarc, look for volume_control_operator and change
 Q: Why only one 'send' setting per track? I want to fan out
 a signal to multiple tracks.
 
-* It's possible to create any topology in Nama.
-  Here is one solution for distributing a track's
-  post-fader signal:
+It's possible to create any topology in Nama.  Here is one
+solution for distributing a track's post-fader signal:
 
     for dest1 dest2 dest3; source source-track
 
 Q: How to get a track's pre-fader, pre-effects signal?
 
-* A virtual track (created using the link-track command) is
-  automatically connected to the same source as the original
-  track. Like ordinary tracks, you can put virtual tracks on
-  a bus and send their output wherever needed.
+A virtual track (created with the 'link-track' command) is
+connected to the same source as the original track. Like
+ordinary tracks, you can put virtual tracks on a bus and
+send their output wherever needed.
 
 Q: Why only one pre-fader and one post-fader insert per track?
+
+It was easy to implement them this way and suits most needs.
 
 You can chain multiple external hardware or software inserts
 together if you really need them. Nama inserts include
@@ -123,10 +139,9 @@ audio engineering applications:
 H: Sample-accurate positioning
 
 Ecasound supports positioning in sample increments, but Nama
-currently designates positions as fractional seconds.  For
-convenience you can specify positions as M:S or H:M:S. With
-a tempo map you can use bar/beat/tick
-notation.
+currently designates positions as fractional seconds. (Note
+that for convenience you can specify positions as M:S or
+H:M:S. With a tempo map you can use bar/beat/tick notation.)
 
 H: Audio/MIDI synchronization
 
@@ -143,16 +158,18 @@ latency of internal signal paths provided the plugins
 themselves report their latency.
 
 For participation in the JACK latency compensation
-framework, changes to Ecasound would be necessary;
-a small hack could make it possible.
+framework, changes to Ecasound would be necessary; it seems
+that a small hack could make it possible. If you need this,
+you're probably already using Ardour.
 
 As a matter of interest, there were bugs in Ardour's latency
 compensation that were unnoticed for years.
 
 Q: Can I do edits with a pre-roll?
 
-The mechanism and key bindings are there, but the command
-set and documentation could use work.
+Nama has had the mechanism for doing edits since 2010. A new
+terminal library (libtickit) adopted in version 2 has made
+this feature much simpler to do.
 
 Q: Can I implement a mixer for live shows using Nama
 with a soundcard and a MIDI control surface?
@@ -164,24 +181,14 @@ would help. Use a second Nama instance if you also need
 intermittent recording or playback without interrupting the
 mixer.
 
-Q: I must have VST3 plugins.
-
-Docs for the Carla effects host say it can expose a VST3
-plugin as an LV2 plugin. This would make it available to
-Ecasound, however the feature is considered experimental.
-We do have LADSPA and LV2 plugins in the hundreds, many
-developed by experts in audio engineering and digital signal
-processing. Ecasound itself provides numerous effects and
-parameter control functions.
-
 Q: Can I run Nama on MacOS?
 
 In theory, yes. Ecasound, JACK and Midish (for MIDI) compile
 on MacOS; Nama is implemented in Perl which is also
 available there. I can imagine issues with how Nama detects
 plugins. Testing would be up to you. (Side note: if you
-groan at the mention of Nama's implementation language,
-it means you haven't experienced the power and elegance of
+groan at the mention of Nama's implementation language, it
+means you haven't experienced the true power and elegance of
 Modern Perl :-) 
 
 Q: What are some other great features?
@@ -207,8 +214,8 @@ Q: What are some other great features?
 
 * Binding of functions to keys, command shortcuts and a
   notation for executing the same commands over multiple
-  tracks lets you set up and run a recording session with
-  minimal typing.
+  tracks and effects lets you set up and run a recording
+  session with minimal typing.
 
 * Version control. Git tracks changes in project state,
   allowing undo, redo, tagging and branching.  Track caching
@@ -216,13 +223,23 @@ Q: What are some other great features?
   processing, then restore the original audio and effects
   when needed.
 
-* The code base is very small for a DAW. About 20,000 lines
-  of code, with 5,000 lines of YAML for command
-  documentation. Compare with lines of C/C++ code and
-  headers in other DAW applications (according to ChatGPT
-  when asked in November 2026):
+* The Nama code base is very small for a DAW, even if we
+  include the external audio engine and MIDI sequencer
+  (which I don't have to maintain.) Compare that with the
+  line counts for C/C++ code and headers in other popular
+  open-source DAW applications (according to ChatGPT when
+  asked in November 2026):
 
-    Ardour   558,000
-    Audacity 290,000
-    Qtractor 133,000
+<div style="margin-left: 2em;">
 
+      Nama            20,000
+      Midish          22,000
+      Ecasound        40,000
+      ----------------------
+                      82,000
+
+      Ardour         558,000
+      Audacity (v3)  290,000
+      Qtractor       133,000
+
+</div>

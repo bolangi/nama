@@ -72,7 +72,7 @@ $document .= <<'HTML';
   .answer { margin-left: 1.75rem; }
   h3 { font-size: 1rem; margin-bottom: .25rem; }
   li + li { margin-top: .75rem; }
-  pre { overflow-x: auto; padding: .75rem; border: 1px solid #888; }
+  pre { overflow-x: auto; padding: .75rem; }
 </style>
 </head>
 <body>
@@ -115,6 +115,11 @@ sub render_answer {
     while (@lines) {
         my $line = shift @lines;
         next if $line =~ /^\s*$/;
+		if ($line =~ /^\s*<\/?div\b[^>]*>\s*$/) {
+			$close_list->();
+			$result .= "$line\n";
+			next;
+		}
         if ($line =~ /^(?:\t| {4})/) {
             $close_list->();
             my @code = ($line);
