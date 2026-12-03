@@ -575,7 +575,42 @@ sub override_from_edge {
 		my $attr = $g->get_edge_attributes(@$edge);
 		$attr ? %$attr : ();
 }
-							
+	 						
+sub buffer_settings {
+
+
+	# With realtime_profile: auto, leave buffering decisions to Ecasound,
+	# which usually makes the best choice.
+	#
+	# With edit_realtime: 1 and edit mode active, use Nama's realtime
+	# profile to improve fade alignment, overriding realtime_profile.
+	#
+	# Otherwise, realtime_profile: realtime applies only when the routing
+	# graph contains soundcard or JACK I/O. For file-only rendering,
+	# (except for realtime edit conditions) the nonrealtime profile 
+	# is applied.
+
+	my $profile = $config->{realtime_profile} // 'nonrealtime';
+
+	return () if $profile eq 'auto';
+
+	if ($config->{edit_realtime} and ::edit_mode()) {
+		$profile = 'realtime';
+	}
+	elsif ($profile eq 'realtime') {
+		my @fields = qw(soundcard jack_client jack_manual jack_ports_list);
+		$profile = (grep {
+			has_vertex("${_}_in") or has_vertex("${_}_out")
+		} @fields) ? 'realtime' : 'nonrealtime';
+	}
+	my $buf = $config->{engine_buffersize}{$profile};
+	my $glo = $config->{ecasound_globals }{$profile};
+
+	# backward compatibility for old default key
+	my $buffersize = ref $buf ? $buf->{default} : $buf;
+	my $globals    = ref $glo ? $glo->{default} : $glo;
+}
+
 sub write_chains {
 
 	logsub((caller(0))[3]);
@@ -590,7 +625,7 @@ sub write_chains {
 										$config->{jack_transport_mode}
 							) if $jack->{jackd_running};
 
-	push @globals, "-b", $config->buffersize, $config->globals_realtime;
+	push @globals, buffer_settings();
 	my $globals = join " ", @globals;
 	
 	my $ecs_file = join "\n\n", 
