@@ -49,9 +49,13 @@ Refer to the appropriate INSTALL file for installing on
 Debian, Fedora, Slint, Slack or Arch.
 
 [Debian](https://raw.githubusercontent.com/bolangi/nama/main/INSTALL.debian)
+
 [Fedora](https://raw.githubusercontent.com/bolangi/nama/main/INSTALL.fedora)
+
 [Slint](https://raw.githubusercontent.com/bolangi/nama/main/INSTALL.slint)
+
 [Slack](https://raw.githubusercontent.com/bolangi/nama/main/INSTALL.slack)
+
 [Arch](https://raw.githubusercontent.com/bolangi/nama/main/INSTALL.arch)
 
 ## Copyright
