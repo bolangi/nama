@@ -41,7 +41,7 @@ Project state is serialized as JSON files and the entire
 project history is managed by Git. Projects can be branched,
 tagged, and easily restored to earlier states. 
 
-## [FAQ](https://raw.githubusercontent.com/bolangi/nama/main/FAQ.html)
+## [FAQ](https://htmlpreview.github.io/?https://github.com/bolangi/nama/blob/main/FAQ.html)
 
 ## Installation 
 
