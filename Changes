@@ -1,20 +1,18 @@
 Changes to Audio::Nama
 
 2.000 November 22, 2026
+    * configuration dialog on first run
     * revised GUI for common recording/mixing scenarios
-    * including waveform display (requires ruby gem 'waveform')
     * common event architecture for GUI and terminal interface
     * works with JACK served by Pipewire or jackd, also ALSA
     * full support for metronome and tempo maps, including tempo ramp
-    * initial support for RtMidi
-    * audio, midish and (experimental) rtmidi tracks and command modes 
     * indicate positions by bar/beat or bar/beat/tick
     * indicate positions by H:M:S or M:S
     * tickit terminal library replaces common readline functions
        + command history
        + TAB completion
        + line editing
-    * tickit allows arbitrary binding of functions to keystrokes
+    * arbitrary binding of functions to keystrokes
        + effect mode using cursor pad to adjust effect parameters
        + jump mode for playback position
        + bump mode for mark positions
@@ -28,8 +26,8 @@ Changes to Audio::Nama
     * improve fade behavior, both planned envelopes and on demand
     * replace blocking delays with non-blocking event timers
     * setting a track to MON automatically enables Main output bus
-    * improvements to track summary display
-    * imports in all formats supported by mpeg, including video files
+    * improvements to track summary display (show-tracks) in terminal and GUI
+    * imports in all formats supported by ffmpeg, including video files
     * exports in mp3, ogg, aac, alac, opus, flac or any other format supported by ffmpeg
     * rewritten logging system
     * documentation updates
@@ -42,6 +40,8 @@ Changes to Audio::Nama
     * register MIDI devices and nicknames in namarc
     * prevent program exit while recording
     * trap errors in build scripts
+    * initial support for RtMidi (experimental)
+    * audio, midi (midish) and rtmidi tracks and command modes 
     
 
 1.605 July 4, 2026
