@@ -359,7 +359,7 @@ sub uncache_track {
 You must remove them before you can uncache this version."), return;
 		
 	$ec->add($track);
-	$track->set(target => $ec->track_target) if defined $ec->track_target_original;
+	$track->set(target => $ec->track_target) if defined $ec->track_target;
 	if ($track->is_mixer and not $ec->track_version_original) {
 		$track->set(rw => MON);
 		::notify("Enabling bus $track->{group} by setting mix track $track->{name} to MON");
