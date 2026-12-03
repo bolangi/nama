@@ -6,10 +6,8 @@ use Path::Tiny qw(path);
 # Restoring existing objects deliberately does not pass through this routine.
 sub valid_track_name ($name) {
     my $error;
-    if (!defined $name || $name !~ /^[A-Za-z]/) {
-        $error = 'needs to start with a letter';
-    } elsif ($name =~ /:/) {
-        $error = 'cannot contain a colon';
+	if (not defined $name or $name !~ /\A[A-Za-z][\w-]*\z/) {
+		$error = 'must start with a letter and contain only letters, digits, underscores and hyphens';
     } elsif ($tn{$name}) {
         $error = 'already exists';
     } elsif (grep { $name eq $_ } ($mastering->{track_names} // [])->@*) {
@@ -176,57 +174,41 @@ sub add_pan_control {
 	$ti{$n}->set(pan => $pan_id);  # save the id for next time
 	$pan_id;
 }
+
 sub rename_track ($oldname, $newname, $statefile, $dir) {
     return unless valid_track_name($newname);
-    if (grep { !defined $_ || m{[/\\\x00]} } ($oldname, $newname)) {
-        throw('Track names must not contain path separators or NUL.');
+
+    if (::EffectChain::find(track_cache => 1)
+        or (grep { $_ isa '::ClipMark' } ::Mark::all())
+        or (grep { $_ isa '::Sequence' } ::Bus::all())) {
+        throw("$oldname: cannot rename a track after caching or clips are defined.");
         return;
     }
-    my (@moves, @moved, $original_state, $state_path);
-    my $ok = eval {
-        my $wav_dir = path($dir)->absolute;
-        $state_path = path($statefile)->absolute;
-        die "Audio directory does not exist: $wav_dir\n" unless $wav_dir->is_dir;
-        for my $source ($wav_dir->children) {
-            my $name = $source->basename;
-            next unless $name =~ /\A\Q$oldname\E(?=[_.]).*\.wav\z/
-                || $name eq "$oldname.wav";
-            next unless $source->is_file || -l $source;
-            substr($name, 0, length $oldname, $newname);
-            my $destination = $wav_dir->child($name);
-            die "Destination already exists: $destination\n"
-                if $destination->exists || -l $destination;
-            push @moves, [$source, $destination];
+	my $wav_dir = path($dir);
+    my $state_path = path($statefile);
+    my @moves;
+
+    for my $source ($wav_dir->children) {
+        my $name = $source->basename;
+        next unless $name =~ /^$oldname(?:_\d+)?\.wav$/;
+        next unless $source->is_file or -l $source;
+		my ($suffix) = $name =~ /^$oldname((?:_\d+)?\.wav)$/;
+		my $destination = $wav_dir->child($newname .  $suffix);
+        if ($destination->exists or -l $destination) {
+            throw("Destination already exists: $destination");
+            return;
         }
-        project_snapshot();
-        $original_state = $state_path->slurp_utf8;
-        my $state = json_in($original_state);
-        rename_track_state_references($state, $oldname, $newname);
-        my $updated_state = json_out($state);
-        for my $move (@moves) {
-            my ($source, $destination) = @$move;
-            # Path::Tiny::move can overwrite; check again immediately before use.
-            die "Destination already exists: $destination\n"
-                if $destination->exists || -l $destination;
-            $source->move($destination);
-            push @moved, $move;
-        }
-        $state_path->spew_utf8($updated_state);
-        1;
-    };
-    unless ($ok) {
-        my $error = $@;
-        for my $move (reverse @moved) {
-            my ($source, $destination) = @$move;
-            eval {
-                die "Original path is occupied: $source\n" if $source->exists || -l $source;
-                $destination->move($source);
-            } or $error .= "Rollback failed: $@";
-        }
-        throw("Cannot rename track $oldname to $newname: $error");
-        return;
+        push @moves, [$source, $destination];
     }
-    # Load the edited state before saving another snapshot of in-memory data.
+
+    project_snapshot();
+    my $state = json_in($state_path->slurp_utf8);
+    rename_track_state_references($state, $oldname, $newname);
+    my $updated_state = json_out($state);
+
+    $_->[0]->move($_->[1]) for @moves;
+    $state_path->spew_utf8_atomic($updated_state);
+
     load_project(name => $project->{name});
     my $msg = "Rename track $oldname -> $newname";
     project_snapshot($msg);
