@@ -1,4 +1,4 @@
-# Nama - ultralight digital audio workstation
+# Nama - ultralight DAW
 
 ## Description
 
