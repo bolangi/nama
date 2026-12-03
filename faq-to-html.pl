@@ -64,7 +64,7 @@ $document .= <<'HTML';
   summary { display: flex; gap: .75rem; align-items: baseline;
             cursor: pointer; list-style: none; }
   summary::-webkit-details-marker { display: none; }
-  summary h2 { margin: 0; font-size: 1rem; line-height: inherit; }
+  summary h2 { margin: 0; font-size: 1rem; line-height: inherit; color: blue; }
   summary:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
   .toggle { flex: 0 0 1rem; text-align: center; }
   .toggle::before { content: "+"; }
