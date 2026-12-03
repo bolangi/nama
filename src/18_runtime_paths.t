@@ -4,6 +4,9 @@ use Path::Tiny qw(path tempdir);
 use JSON::PP;
 use Cwd qw(getcwd);
 use FindBin;
+package EffectChain { sub find { 0 } }
+package Mark        { sub all  { () } }
+package Bus         { sub all  { () } }
 our ($project, @errors, @notices, @snapshots, $state_file, $loaded_state);
 $project = {name => 'test'};
 sub valid_track_name ($name) { $name ne 'nama' }
