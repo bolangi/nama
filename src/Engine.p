@@ -128,7 +128,8 @@ our $VERSION = 1.0;
 [% qx(cat ./perl_version) %]
 use ::Log qw(logit);
 use ::Globals qw(%en $config);
-use Carp qw(carp);
+use Carp qw(carp croak);
+use Errno qw(EINTR);
 use Role::Tiny::With;
 with '::EcasoundRun';
 with '::EcasoundCleanup';
@@ -170,47 +171,56 @@ sub launch_ecasound_server ($self) {
 	sleep 1;
 	$self->init_ecasound_socket();
 }
-sub ecasound_iam{
-	my $self = shift;
-	my $cmd = shift;
-	#my $category = ::munge_category(shift());
-	my $category = "ECI";
-
+sub ecasound_iam ($self, $cmd) {
+	my $category = 'ECI';
 	logit($category, 'debug', "Net-ECI sent: $cmd");
+	$cmd =~ s/\s*$//s;
+	my $command = "$cmd\r\n";
+	my $sent = 0;
+	while ($sent < length $command) {
+		my $count = syswrite($self->{socket}, $command,
+			length($command) - $sent, $sent);
+		next if not defined $count and $! == EINTR;
+		croak "Cannot send Ecasound command: $!" unless defined $count;
+		croak 'Ecasound connection closed while sending command' unless $count;
+		$sent += $count;
+	}
 
-	$cmd =~ s/\s*$//s; # remove trailing white space
-	$en{$::config->{ecasound_engine_name}}->{socket}->send("$cmd\r\n");
-	my $buf;
-	# get socket reply, restart ecasound on error
-	my $result = $en{$::config->{ecasound_engine_name}}->{socket}->recv($buf, $config->{engine_command_output_buffer_size});
-	defined $result or ::throw("Ecasound failed to respond"), return;
-
-	my ($return_value, $setup_length, $type, $reply) =
-		$buf =~ /(\d+)# digits, log_level
-				 \    # space
-				 (\d+)# digits, msg_size
-				 \    # space
- 				 ([^\r\n]+) # string, return_type 
-				\r\n    # newline
-				(.+)  # rest of string, message
-				/sx;  # s-flag: . matches newline
-
-if(	$return_value != 256 ){
-	logit($category,'debug',"Net-ECI bad return value: $return_value (expected 256)");
-
+	while (1) {
+		# Read only the header here, leaving its byte-counted payload intact.
+		my $header = '';
+		$header .= $self->_read_ecasound_bytes(1) until $header =~ /\r\n\z/;
+		my ($level, $length, $type) =
+			$header =~ /\A(\d+) (\d+)(?: (\S+))?\r\n\z/;
+		croak "Invalid Ecasound reply header: $header" unless defined $length;
+		my $reply = $self->_read_ecasound_bytes($length);
+		croak 'Invalid Ecasound reply terminator'
+			unless $self->_read_ecasound_bytes(4) eq "\r\n\r\n";
+		if ($level != 256) {
+			logit($category, 'debug', "Net-ECI message ($level): $reply");
+			next;
+		}
+		$reply =~ s/\s+$//;
+		if (defined $type and $type eq 'e') {
+			logit($category, 'debug', "ECI error! Command: $cmd. Reply: $reply");
+			return;
+		}
+		logit($category, 'debug', "Net-ECI  got: $reply");
+		return $reply;
+	}
 }
-	no warnings 'uninitialized';
-	$reply =~ s/\s+$//; 
 
-	if( $type eq 'e')
-	{
-		logit($category,'debug',"ECI error! Command: $cmd. Reply: $reply");
+# TCP reads may split a reply anywhere, including inside its header.
+sub _read_ecasound_bytes ($self, $length) {
+	my $buffer = '';
+	while (length($buffer) < $length) {
+		my $count = sysread($self->{socket}, $buffer,
+			$length - length($buffer), length($buffer));
+		next if not defined $count and $! == EINTR;
+		croak "Cannot read Ecasound reply: $!" unless defined $count;
+		croak 'Ecasound connection closed before reply was complete' unless $count;
 	}
-	else
-	{ 	logit($category,'debug',"Net-ECI  got: $reply");
-		$reply
-	}
-	
+	return $buffer;
 }
 sub configure {
 	package ::;

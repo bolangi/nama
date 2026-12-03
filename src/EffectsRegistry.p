@@ -200,20 +200,6 @@ sub sort_ladspa_effects {
 		 sort { $fx_cache->{registry}->[$a]->{name} cmp $fx_cache->{registry}->[$b]->{name} } ($aa .. $zz) ;
 	logpkg('debug', "sorted array length: ". scalar $fx_cache->{ladspa_sorted}->@*);
 }		
-sub run_external_ecasound_cmd ($cmd) {
-	my $output = qx(sh -c 'echo $cmd | ecasound -c '); 
-	trim_output($output)
-}
-sub trim_output ($output) {
-	$output =~ s/\n\.{3} //g;
-	$output =~ s/\r//;
-	$output =~ s/^.+?Registered \w+ plugins:\s*//s; # XXX HARDCODED for plugins only
-	$output =~ s/^ecasound .+?\Z//ms;
-	my @output = split "\n",$output;
-	#splice @output, 0,8;
-	#splice @output, -3,3;
-	join "\n",@output;
-}
 sub read_in_effects_data {
 	
 	logsub((caller(0))[3]);
@@ -221,7 +207,7 @@ sub read_in_effects_data {
 
 	#### LADSPA
 
-	my $lr = run_external_ecasound_cmd('ladspa-register') ;
+	my $lr = ecasound_iam('ladspa-register');
 
 	logpkg('debug',"ladpsa-register output:\n",$lr);
 
@@ -233,7 +219,7 @@ sub read_in_effects_data {
 
 	#### LV2
 
-	my $lv2 = run_external_ecasound_cmd('lv2-register') ;
+	my $lv2 = ecasound_iam('lv2-register');
 										# TODO test fake lv2-register
 										# get_data_section('fake_lv2_register');
 	logpkg('debug',"lv2-register output:\n",$lv2);
