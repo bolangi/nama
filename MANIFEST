@@ -108,3 +108,4 @@ LICENSES/GPL-3.0.txt
 THIRD_PARTY_NOTICES
 t/22_edit_capture.t
 t/23_channel_counts.t
+t/24_neteci.t
