@@ -37,6 +37,11 @@ Changes to Audio::Nama
     * license Nama's own code under the Artistic License 2.0.
     * document the modified bundled Tickit-derived modules and retain their
       original copyright notices and Perl licensing terms.
+    * downgrade required perl to 5.34 to be compatible with older system perl
+    * fix issue with long replies over NetECI
+    * register MIDI devices and nicknames in namarc
+    * prevent program exit while recording
+    
 
 1.605 July 4, 2026
     * metronome related
