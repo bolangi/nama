@@ -56,13 +56,12 @@ position. It also shows clip definitions.
 
 Q: I must have VST3 plugins.
 
-Use Carla to host them. Carla exposes its plugins
-to applications via JACK. 
+Use Carla to host them, then connect via insert in Nama.
 
-Docs for Carla say it can expose a VST3 plugin as an LV2
-plugin. This would make it available directly to Ecasound
-(and hence Nama) however the feature is considered
-experimental.
+Carla documentation says it can expose a VST3 plugin as an
+LV2 plugin. This would make it available directly to
+Ecasound (and hence Nama) however the feature is
+experimental and is untested with Nama.
 
 For common purposes, we have LADSPA and LV2 plugins in the
 hundreds, many developed by experts in audio engineering and
