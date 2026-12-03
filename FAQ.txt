@@ -48,11 +48,6 @@ and freely available applications.
   needed... and I got hooked on adding "just one more
   feature.")
 
-* Also, I wanted to know: Am I capable of architecting,
-  implementing, debugging and maintaining a substantial,
-  production-ready program? (Answer: nearly.  AI, used for
-  Nama since August 2026, has made up the difference.)
-
 Q: I can't live without visual metering.
 
 For live metering, use Nama with JACK and install something
