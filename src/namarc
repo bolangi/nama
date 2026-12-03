@@ -44,7 +44,7 @@ mixdown_encodings: mp3 # other values (multiple values possible) ogg aac alac op
 
 volume_control_operator: ea # 'ea' for setting as percent, 'eadb' for setting in dB
 
-sample_rate: frequency # default value, can be changed with set-sample-rate command
+sample_rate: frequency # see 'abbreviations'; default value, can be changed with set-sample-rate command
 
 realtime_profile: nonrealtime # other choices: realtime or auto
 
@@ -59,10 +59,8 @@ press_space_to_start_transport: 1
 
 # The buffer size settings below apply only when JACK is *not* used
 ecasound_buffersize:
-  realtime:
-    default: 256
-  nonrealtime:
-    default: 1024
+  realtime: 256
+  nonrealtime: 1024
 ecasound_globals:
   common: -z:mixmode,sum
   realtime: -z:db,100000 -z:nointbuf
