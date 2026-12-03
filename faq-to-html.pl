@@ -58,7 +58,7 @@ $document .= <<'HTML';
 <style>
   :root { color-scheme: light dark; }
   body { max-width: 48rem; margin: 2rem auto; padding: 0 1rem;
-         font: 1rem/1.6 system-ui, sans-serif; }
+		 font: 1rem/1.6 "Liberation Sans", Arial, sans-serif; }
   h1 { line-height: 1.2; }
   details { border-bottom: 1px solid #888; padding: .85rem 0; }
   summary { display: flex; gap: .75rem; align-items: baseline;
