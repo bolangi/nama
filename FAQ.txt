@@ -9,29 +9,20 @@ and freely available applications.
   crashed. Ecasound was already mature, just needed a front
   end.
 
-* It is text-based (GUI optional) so can run in a console or
+* Nama is text-based (GUI optional) so can run in a console or
   on headless devices without X or wayland. 
+
+* It permits the efficient workflows programmers are accustomed
+  to. Most functions require only a few keystrokes. 
+
+* You only need remember the small subset of commands you
+  actually use. Anything else you can find using the built-in
+  help.
 
 * Users of screen readers and braille displays can record
   and mix audio without working through a GUI accessibility
   layer. (Audacity, a likely alternative for many, still has
   accessibility issues under Linux.)
-
-* The terminal interface makes features accessible without
-  the sort of overcomplicated UI we see on phones or
-  full-featured DAWs -- where you must visually process GUI
-  items you may not use; you must remember location as well
-  as function; and it can be difficult to distinguish
-  between active buttons and display items.
-
-* Although Nama has hundreds of commands, you mostly use a
-  small subset, which is all you have to remember (or can
-  check using the built-in help.) You only pay for what you
-  use. 
-
-* It permits the efficient workflows programmers are
-  accustomed to. Most functions require only a few
-  keystrokes. 
 
 * Nama's Tk-based GUI provides access to common functions,
   with the obligatory waveform display. (The dated -- some
@@ -56,12 +47,13 @@ position. It also shows clip definitions.
 
 Q: I must have VST3 plugins.
 
-Use Carla to host them, then connect via insert in Nama.
+Use Carla to host them, then connect them to a track in Nama
+using an insert.
 
-Carla documentation says it can expose a VST3 plugin as an
-LV2 plugin. This would make it available directly to
-Ecasound (and hence Nama) however the feature is
-experimental and is untested with Nama.
+Carla documentation says it can expose a VST3 plugin as an LV2
+plugin. This would make it available directly to Ecasound (and
+hence Nama). Note that this feature is labeled experimental and
+is untested with Nama.
 
 For common purposes, we have LADSPA and LV2 plugins in the
 hundreds, many developed by experts in audio engineering and
@@ -82,7 +74,7 @@ Yes, it does almost everything, or works with other software
 filling the gaps. It is mature, well designed, flexible and
 bombproof. I haven't seen the test suite, but according to
 the author, Kai Vehmanen, its torture testing far exceeds
-the demands of actual usage scenarios. Paul Davis, the
+the demands of realistic usage scenarios. Paul Davis, the
 primary Ardour developer, considered using Ecasound as an
 audio engine before choosing to create his own. (Source:
 Linux Audio mailing list.)
@@ -104,7 +96,7 @@ solution for distributing a track's post-fader signal:
 Q: How to get a track's pre-fader, pre-effects signal?
 
 A virtual track (created with the 'link-track' command) is
-connected to the same source as the original track. Like
+connected to the same input as the original track. Like
 ordinary tracks, you can put virtual tracks on a bus and
 send their output wherever needed.
 
@@ -113,22 +105,22 @@ Q: Why only one pre-fader and one post-fader insert per track?
 It was easy to implement them this way and suits most needs.
 
 You can chain multiple external hardware or software inserts
-together if you really need them. Nama inserts include
-mixing of wet and dry signals.
+together if you really need them. Nama inserts do include
+signal paths for mixing wet and dry signals.
 
 Q: What other limitations does Nama have?
 
-* Nama has few intrinsic limitations. You can have any number of
-  tracks, buses, effects, etc. There are CPU limits for
-  realtime uses, but no such limits during mixdown.
+Nama has few intrinsic limitations. You can have any number of
+tracks, buses, effects, etc. There are CPU limits for realtime
+uses, but no such limits during mixdown.
 
-* Internally Nama adds auxiliary, hidden tracks wherever an
-  extra copy of a source audio file or an additional signal
-  path is needed. This is straightforward to do yourself if
-  complex topologies are needed.
+Internally Nama adds auxiliary, hidden tracks wherever an extra
+copy of a source audio file or an additional signal path is
+needed. This is straightforward to do yourself if complex
+topologies are needed.
 
-  Have a look at the stereo to 5.1 converter in the
-  test files for an example.
+Have a look at the stereo to 5.1 converter in the test files for
+an example.
 
 Here are a couple issues, relevant to the most demanding
 audio engineering applications:
@@ -137,8 +129,8 @@ H: Sample-accurate positioning
 
 Ecasound supports positioning in sample increments, but Nama
 currently designates positions as fractional seconds. (Note
-that for convenience you can specify positions as M:S or
-H:M:S. With a tempo map you can use bar/beat/tick notation.)
+that for convenience you can specify positions as M:S 
+or H:M:S. With a tempo map you can use bar/beat/tick notation.)
 
 H: Audio/MIDI synchronization
 
@@ -164,32 +156,33 @@ compensation that went unnoticed for years.
 
 Q: Can I do edits with a pre-roll?
 
-Nama has had the mechanism for doing edits since 2010. Key
-bindings available through a new terminal library adopted in
-version 2 has made this feature much easier to use. You set
-it up once and repeat as many times as you need to get it
-right. 
+Nama has had the mechanism for doing edits since 2010. Recent
+key bindings make this feature much easier to use. Further
+improvements are forthcoming.
 
 Q: Can I implement a mixer using Nama with a soundcard and a
 MIDI control surface?
 
-One Nama instance can perform continuous mixing and
-recording with faders and effects controlled by MIDI.
+One Nama instance can perform continuous mixing and recording
+with faders and effects controlled using the terminal, GUI or an
+external MIDI control surface.
 
 Use a second Nama instance if you also need intermittent
 recording or playback without interrupting the mixer.
-Helpers for associating plugin parameters with MIDI controls
-are a TODO item. 
+
+Helpers for associating plugin parameters with MIDI controls are
+a TODO item. 
 
 Q: Can I run Nama on MacOS?
 
 In theory, yes. Ecasound, JACK and Midish (for MIDI) compile
-on MacOS; Nama is implemented in Perl which is also
-available there. I can imagine issues with how Nama detects
-plugins. Testing would be up to you. (Side note: if you
-groan at the mention of Nama's implementation language, it
-means you haven't experienced the true power and elegance of
-Modern Perl :-) 
+on MacOS. Carla does, too, and can host AU plugins. Nama is
+implemented in Perl, so portable to MacOS. Not sure how Nama
+would detect plugins. Testing would be up to you. 
+
+(Side note: if you groan at the mention of Nama's implementation
+language, it means you haven't experienced the true power and
+elegance of Modern Perl :-) 
 
 Q: What are some other great features?
 
