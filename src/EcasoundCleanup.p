@@ -182,8 +182,8 @@ sub new_files_were_recorded {
 	my @recorded =
 		grep { 	my ($name, $version) = /([^\/]+)_(\d+).wav$/;
 				if (-e ) {
-					if (-s  > 44100) { # 0.5s x 16 bits x 44100/s
-						logpkg('debug',"File size >44100 bytes: $_");
+					if (_get_length($_) > 0) {
+						logpkg('debug',"Non-zero length file: $_");
 						$tn{$name}->set(version => $version) if $tn{$name};
 						$ui->update_version_button($tn{$name}->n, $version);
 					1;
