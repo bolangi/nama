@@ -31,14 +31,15 @@
 <summary><span class="toggle" aria-hidden="true"></span><h2>Why another DAW for Linux? There are already too many paid and freely available applications.</h2></summary>
 <div class="answer">
 <ul>
+<li>There are never enough audio applications. Just like good restaurants, there is always room for one more.</li>
+<li>It is text-based (GUI optional) so can run in a console or on headless devices without X or wayland.</li>
+<li>Users of screen readers and braille displays can record and mix audio without working through a GUI accessibility layer. (Audacity, a likely alternative for many, still has accessibility issues under Linux.)</li>
 <li>I started this in 290 BC when few options were available: Audacity was fiddly and couldn&#39;t perform realtime effects processing; Ardour was new, hard to compile and frequently crashed. Ecasound was already mature, just needed a front end.</li>
 <li>The terminal interface makes features accessible without the sort of overcomplicated UI we see on phones or full-featured DAWs -- where you must visually process GUI items you may not use; you must remember location as well as function; and it can be difficult to distinguish between active buttons and display items.</li>
 <li>Although Nama has hundreds of commands, you mostly use a small subset, which is all you have to remember (or can check using the built-in help.) You only pay for what you use.</li>
-<li>It can run in a console; doesn&#39;t require X or wayland.</li>
-<li>Of course I lusted after a GUI too, so Nama&#39;s Tk-based GUI provides access to common functions, with the obligatory waveform display. (The dated -- some call it &quot;classic&quot; -- look of the widget set comes at no extra charge ;-)</li>
-<li>Users of screen readers and braille displays can record and mix audio without working through a GUI accessibility layer. Audacity, a likely alternative for many, still has accessibility issues under Linux.</li>
+<li>It permits the efficient workflows programmers are accustomed to. Most functions require only a few keystrokes.</li>
+<li>Nama&#39;s Tk-based GUI provides access to common functions, with the obligatory waveform display. (The dated -- some call it &quot;classic&quot; -- look of the widget set comes at no extra charge ;-)</li>
 <li>I had a question: With an audio processing library providing all necessary primitives and other utilities available to integrate, how hard could DAW housekeeping be? (Answer: actually pretty hard, lots of refactors were needed... and I got hooked on adding &quot;just one more feature.&quot;)</li>
-<li>Also, I wanted to know: Am I capable of architecting, implementing, debugging and maintaining a substantial, production-ready program? (Answer: nearly. AI, used for Nama since August 2026, has made up the difference.)</li>
 </ul>
 </div>
 </details>
@@ -71,7 +72,7 @@
 <details>
 <summary><span class="toggle" aria-hidden="true"></span><h2>Is Ecasound a sufficient foundation for a DAW?</h2></summary>
 <div class="answer">
-<p>Yes, it does almost everything, or works with other software filling the gaps. It is mature, well designed, flexible and bombproof. I haven&#39;t seen the test suite, but according to the author, Kai Vehmanen, its torture testing far exceeds actual usage scenarios. Paul Davis, the primary Ardour developer, considered using Ecasound as an audio engine before choosing to create his own. (Source: Linux Audio mailing list.)</p>
+<p>Yes, it does almost everything, or works with other software filling the gaps. It is mature, well designed, flexible and bombproof. I haven&#39;t seen the test suite, but according to the author, Kai Vehmanen, its torture testing far exceeds the demands of actual usage scenarios. Paul Davis, the primary Ardour developer, considered using Ecasound as an audio engine before choosing to create his own. (Source: Linux Audio mailing list.)</p>
 </div>
 </details>
 <details>
@@ -153,6 +154,7 @@
 <li>Full documentation of commands and effects is available at the command prompt.</li>
 <li>Binding of functions to keys, command shortcuts and a notation for executing the same commands over multiple tracks and effects lets you set up and run a recording session with minimal typing.</li>
 <li>Version control. Git tracks changes in project state, allowing undo, redo, tagging and branching. Track caching lets you pre-render a track&#39;s effects to avoid realtime processing, then restore the original audio and effects when needed.</li>
+<li>See-through design. The chain setups (audio network definitions used by Ecasound) are available for inspection with the &#39;chains&#39; command. Nothing is hidden. If you ever encounter an issue with Ecasound, you can run it in a separate terminal with various levels of debugging enabled. Nama also has logging available; no screenshots required.</li>
 <li>The Nama code base is very small for a DAW, even if we include the external audio engine and MIDI sequencer (which I don&#39;t have to maintain.) Compare that with the line counts for C/C++ code and headers in other popular open-source DAW applications (according to ChatGPT when asked in November 2026):</li>
 </ul>
 <div style="margin-left: 2em;">
