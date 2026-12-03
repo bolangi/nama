@@ -233,7 +233,13 @@ sub first_run_audio_config ($text) {
         next unless $choice;
         my $id = $choices->[$choice - 1]{id};
         my $name = "first_run_$direction";
-        $text =~ s/^devices:[^\n]*\n/$&  $name:\n    ecasound_id: $id\n    input_format: 16-stereo\n    output_format: 16-stereo\n/m;
+		my $device_entry = <<~DEVICE;
+		  $name:
+		    ecasound_id: $id
+		    input_format: 16-stereo
+		    output_format: 16-stereo
+		DEVICE
+        $text =~ s/^devices:[^\n]*\n/$&$device_entry/m;
         $text =~ s/^(alsa_${direction}_device:)[^\n]*/$1 $name/m;
     }
     my $rate = first_run_answer('Default project sample rate in Hz', 48000,
