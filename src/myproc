@@ -1,13 +1,18 @@
 #!/bin/sh
+set -eu
+step='locating source directory'
+trap 'status=$?; if [ "$status" -ne 0 ]; then printf "Source generation failed: %s (exit %s)\n" "$step" "$status" >&2; fi' 0
 # use -d for debugging output
 
 # change to build directory nama/src
 
-CUR_DIR=`dirname $0`
+CUR_DIR=$(dirname "$0")
 cd "$CUR_DIR"
 
-./generate_options help > /dev/null || exit 1
+step='validating options (generate_options)'
+./generate_options help > /dev/null
 
+step='checking hash keys (check_hash_keys)'
 ./check_hash_keys
 
 MD=..
@@ -16,26 +21,33 @@ LD=$MD/lib
 TD=$MD/t
 SD=$MD/script
 
+step='checking included files (missing_files_list)'
 ./missing_files_list
 
+step='preparing output directories'
 echo "Cleaning output directories"
-for d in $LD $SD; do rm -rf $d; mkdir -p $d; done
-rm $TD/*.t
-mkdir -p $LIBPATH
+for d in "$LD" "$SD"; do rm -rf "$d"; mkdir -p "$d"; done
+mkdir -p "$TD" "$LIBPATH"
+rm -f "$TD"/*.t
 
-DEBUG=$1
+DEBUG=${1:-}
+step='generating modules (preproc)'
 ./preproc $DEBUG -r Audio::Nama \
 		-s $MD/src \
 		-t $LIBPATH \
 		-a p \
 		-b pm 
 mv $LIBPATH/Nama.pm $LIBPATH/../Nama.pm 
+step='generating tests (preproc)'
 ./preproc $DEBUG -s $MD/src \
          -t $MD/t  \
 		 -r Audio::Nama \
 		 -a t \
 		 -b t
+step='generating executable and manual (generate_executable_stub)'
 ./generate_executable_stub
+step='generating man page (makeman)'
 ./makeman
+step='generating HTML (makehtml)'
 ./makehtml
-rm *.tmp
+rm -f ./*.tmp

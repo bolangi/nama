@@ -1,18 +1,17 @@
 #!/bin/sh
-# if the executable contains 'src', then we assume top-level
-IS_TOP_LEVEL=`echo $0 | grep src`;
-if [ $IS_TOP_LEVEL ]; then
-	cd src
-fi
-./myproc
+set -eu
+step='locating source directory'
+trap 'status=$?; if [ "$status" -ne 0 ]; then printf "Build failed: %s (exit %s)\n" "$step" "$status" >&2; fi' 0
+cd "$(dirname "$0")"
+step='generating modules, tests and documentation (myproc)'
+./myproc "$@"
 cd ..
-./Build.PL
+step='configuring (Build.PL)'
+perl ./Build.PL
+step='building (Build)'
 ./Build
 echo "Now you can go to the nama toplevel directory and type:"
 echo "\t./Build test"
 echo "If you're happy with the result you can do:"
 echo "\t./Build install"
 echo "****************************************"
-if [ ! $IS_TOP_LEVEL ]; then
-	cd src 
-fi

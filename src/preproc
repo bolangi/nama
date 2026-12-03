@@ -54,7 +54,7 @@ extb:         $extb
 file:         $file
 PRINT
 die "no source directory: $source_dir" unless -d $source_dir;
-die "no target directory: $target_dir" unless -d $source_dir;
+die "no target directory: $target_dir\n" unless -d $target_dir;
 find_and_process($source_dir, $target_dir, $exta, $extb); 
 
 sub process {
@@ -71,6 +71,7 @@ sub process {
 		SOURCE => $file_in,
 		DELIMITERS => [ qw( [% %] ) ],
 	);
+	die "Unable to read template $file_in: $Text::Template::ERROR\n" unless $template;
 	#my $template_dump = dclone($template); 
 	#delete $template_dump->{SOURCE};
 	#use Data::Dumper::Concise;
@@ -79,7 +80,11 @@ sub process {
 
 #### Include files and process code in [% %] directives
 
-	my $text = $template->fill_in(HASH=>$hash);
+	my $text = $template->fill_in(
+		HASH => $hash,
+		BROKEN => sub { my %args = @_; die "Template $file_in: $args{error}" },
+	);
+	die "Unable to expand template $file_in: $Text::Template::ERROR\n" unless defined $text;
 
 #### Convert ::Something to Audio::Nama::Something
 
