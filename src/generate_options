@@ -1,5 +1,7 @@
 #!/usr/bin/env perl
 use v5.34;
+use warnings;
+
 use YAML::Tiny;
 
 my $output = shift @ARGV // q{};
@@ -48,7 +50,8 @@ else {
 	die "Usage: $0 specs|help|pod\n";
 }
 
-sub emit_help_group ($options, $audience) {
+sub emit_help_group {
+	my ($options, $audience) = @_;
 	for my $option (grep { $_->{audience} eq $audience } @$options) {
 		printf "%-34s%s\n", "--$option->{long}, -$option->{short}",
 			$option->{description};
@@ -56,7 +59,9 @@ sub emit_help_group ($options, $audience) {
 	say q{};
 }
 
-sub validate ($options) {
+
+sub validate {
+	my ($options) = shift;
 	my (%long, %short);
 	for my $option (@$options) {
 		die "Option without long name\n" unless $option->{long};
