@@ -3,7 +3,7 @@
 # Convert an rt-midi JSON fle to a standard MIDI file.
 # Usage: perl rt2mid.pl input.json output.mid
 
-use v5.36;
+use v5.34;
 use JSON::PP qw(decode_json);
 use List::Util qw(max);
 use MIDI;
