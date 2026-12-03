@@ -178,21 +178,15 @@ PROJECT_ROOT
 	::terminal_print("Would you like to create $ENV{HOME}/nama? [yes] ");
 	my $reply = <STDIN>;
 	chomp $reply;
-	my $default_config;
+	my $default_config = get_data_section("default_namarc");
 	if ($reply !~ /n/i){
 		# write project root path into default namarc
-		$default_config = get_data_section("default_namarc");
 		$default_config =~ s/^project_root.*$/project_root: $ENV{HOME}\/nama/m;
 		
-		# create path nama/untitled/.wav
-		#
-		# this creates directories for 
-		#   - project root
-		#   - project name 'untitled', the default project, and
-		#   - project untitled's hidden directory for holding WAV files
+		# create path nama/Untitled/.wav
 		
 		my $default_project_root = join_path($ENV{HOME}, 'nama');
-		mkpath( join_path($default_project_root, qw(untitled .wav)) );
+		mkpath( join_path($default_project_root, qw(Untitled .wav)) );
 		$config->{root_dir} = $default_project_root; 
 		# needed for $file->user_customization() to resolve in next line
 		path($file->user_customization())->spew_utf8(get_data_section('custom_pl'));
@@ -204,6 +198,7 @@ Please make sure to set the project_root directory in
 OTHER
 	}
 	if ($make_namarc !~ /n/i){
+		$default_config = first_run_audio_config($default_config);
 		path($config_path)->spew_utf8($default_config);
 	}
 	sleep 1;
@@ -212,5 +207,85 @@ OTHER
 	exit;	
 	}
 }
+# First-run questions use ordinary STDIN before the terminal UI starts.
+sub first_run_answer ($question, $default, $valid) {
+    while (1) {
+        ::terminal_print("$question [$default]: ");
+        my $answer = <STDIN>;
+        exit unless defined $answer; # leave the config unwritten on EOF
+        $answer =~ s/^\s+|\s+$//g;
+        $answer = $default unless length $answer;
+        return $answer if $valid->($answer);
+        ::notify("Please enter one of the choices shown.");
+    }
+}
+
+sub first_run_audio_config ($text) {
+    my $devices = first_run_alsa_devices();
+    ::notify("ALSA devices below apply when JACK is not used.");
+    for my $direction (qw(capture playback)) {
+        my $choices = $devices->{$direction};
+        next unless @$choices;
+        ::notify(join "\n", "ALSA $direction devices:", "0: ALSA default",
+            map { ($_ + 1) . ": " . $choices->[$_]{label} } 0 .. $#$choices);
+        my $choice = first_run_answer("Select $direction device number", 0,
+            sub { $_[0] =~ /\A\d+\z/ and $_[0] <= @$choices });
+        next unless $choice;
+        my $id = $choices->[$choice - 1]{id};
+        my $name = "first_run_$direction";
+        $text =~ s/^devices:[^\n]*\n/$&  $name:\n    ecasound_id: $id\n    input_format: 16-stereo\n    output_format: 16-stereo\n/m;
+        $text =~ s/^(alsa_${direction}_device:)[^\n]*/$1 $name/m;
+    }
+    my $rate = first_run_answer('Default project sample rate in Hz', 48000,
+        sub { $_[0] =~ /\A[1-9]\d*\z/ });
+    $text =~ s/^(  frequency:)[^\n]*/$1 $rate/m;
+
+    ::notify('24-bit recording allows lower recording levels while retaining more detail.');
+    my $bits = first_run_answer('Bit depth (16/24)', 16,
+        sub { $_[0] =~ /\A(?:16|24)\z/ });
+    $text =~ s/^((?:raw|mix|cache)_to_disk_format:)\s*\S+/$1 s${bits}_le,N,frequency/mg;
+    $text =~ s/^(    (?:input|output)_format:)\s*\d+-stereo/$1 $bits-stereo/mg;
+
+    ::notify('WAV mixdowns are always kept. Choose additional encodings, separated by spaces.');
+    my $encodings = first_run_answer(
+        'Mixdown encodings (mp3 ogg aac alac opus flac, or none)', 'mp3',
+        sub { $_[0] =~ /\A(?:none|(?:mp3|ogg|aac|alac|opus|flac)(?:\s+(?:mp3|ogg|aac|alac|opus|flac))*)\z/i });
+    $encodings = lc $encodings;
+    $encodings = $encodings eq 'none' ? "''" : join ' ', split ' ', $encodings;
+    $text =~ s/^(mixdown_encodings:)[^\n]*/$1 $encodings/m;
+
+    my $units = first_run_answer('Volume units (percent/dB)', 'percent',
+        sub { $_[0] =~ /\A(?:percent|%|db)\z/i });
+    my $operator = lc($units) eq 'db' ? 'eadb' : 'ea';
+    $text =~ s/^(volume_control_operator:)\s*\S+/$1 $operator/m;
+    return $text;
+}
+
+# Enumerate capture and playback PCM devices separately. Card IDs survive
+# changes to the numeric card order; plughw permits format conversion.
+sub first_run_alsa_devices ($root = '/proc/asound') {
+    my $devices = { capture => [], playback => [] };
+    my $pcm = path($root, 'pcm');
+    return $devices unless -r $pcm;
+    for my $line ($pcm->lines_utf8({chomp => 1})) {
+        my ($card, $device, $label) = $line =~ /^(\d+)-(\d+):\s*(.*)/;
+        next unless defined $card;
+        ($card, $device) = (0 + $card, 0 + $device);
+        my $id_file = path($root, "card$card", 'id');
+        next unless -r $id_file;
+        my $card_id = $id_file->slurp_utf8;
+        $card_id =~ s/\s+$//;
+        next unless $card_id =~ /\A[-A-Za-z0-9_]+\z/;
+        for my $direction (qw(capture playback)) {
+            next unless $label =~ /\b$direction\s+[1-9]\d*/;
+            push $devices->{$direction}->@*, {
+                id => "alsa,plughw:CARD=$card_id,DEV=$device",
+                label => "$card_id, device $device: $label",
+            };
+        }
+    }
+    return $devices;
+}
+
 1;
 __END__
