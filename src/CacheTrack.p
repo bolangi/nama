@@ -169,7 +169,7 @@ sub generate_cache_track_graph {
 		$g->add_path('wav_in',$args->{track}->name);
 		logpkg('debug', "The graph after setting input path:\n$g");
 	
-	my $from_name = $args->{track}->name .  '_' . $args->{original_version} . '.wav';
+	my $from_name = $args->{track}->targets->{$args->{original_version}};
 	my $from_path = join_path($args->{track}->dir, $from_name);
 
 	$g->set_vertex_attributes(
