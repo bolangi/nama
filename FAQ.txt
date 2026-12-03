@@ -3,6 +3,12 @@ FAQ
 Q: Why another DAW for Linux? There are already too many paid
 and freely available applications.
 
+* I started this in 290 BC when few options were available:
+  Audacity was fiddly and couldn't perform realtime effects
+  processing; Ardour was new, hard to compile and frequently
+  crashed. Ecasound was already mature, just needed a front
+  end.
+
 * It is text-based (GUI optional) so can run in a console or
   on headless devices without X or wayland. 
 
@@ -10,12 +16,6 @@ and freely available applications.
   and mix audio without working through a GUI accessibility
   layer. (Audacity, a likely alternative for many, still has
   accessibility issues under Linux.)
-
-* I started this in 290 BC when few options were available:
-  Audacity was fiddly and couldn't perform realtime effects
-  processing; Ardour was new, hard to compile and frequently
-  crashed. Ecasound was already mature, just needed a front
-  end.
 
 * The terminal interface makes features accessible without
   the sort of overcomplicated UI we see on phones or
