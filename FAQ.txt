@@ -90,10 +90,10 @@ Yes, it does almost everything, or works with other software
 filling the gaps. It is mature, well designed, flexible and
 bombproof. I haven't seen the test suite, but according to
 the author, Kai Vehmanen, its torture testing far exceeds
-actual usage scenarios. Paul Davis, the primary Ardour
-developer, considered using Ecasound as an audio engine
-before choosing to create his own. (Source: Linux Audio
-mailing list.)
+the demands of actual usage scenarios. Paul Davis, the
+primary Ardour developer, considered using Ecasound as an
+audio engine before choosing to create his own. (Source:
+Linux Audio mailing list.)
 
 Q: I want to set fader levels in dB, not percent. Percent
 is so last-year!
@@ -227,6 +227,14 @@ Q: What are some other great features?
   lets you pre-render a track's effects to avoid realtime
   processing, then restore the original audio and effects
   when needed.
+
+* See-through design. The chain setups (audio network
+  definitions used by Ecasound) are available for inspection
+  with the 'chains' command. Nothing is hidden. If you ever
+  encounter an issue with Ecasound, you can run it in a
+  separate terminal with various levels of debugging
+  enabled. Nama also has logging available; no screenshots
+  required.
 
 * The Nama code base is very small for a DAW, even if we
   include the external audio engine and MIDI sequencer
