@@ -621,7 +621,7 @@ sub create_midi_version ($track, $n) {
 
 sub set_version ($track, $n) {
     my $name = $track->name;
-	my $status = $track->candidate_status;
+	my $status = $track->candidate_rw;
     if ($n == 0) {
 		my $v = $track->last;
 		$track->set( version => $v );
