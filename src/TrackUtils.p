@@ -207,7 +207,7 @@ sub rename_track ($oldname, $newname, $statefile, $dir) {
     my $updated_state = json_out($state);
 
     $_->[0]->move($_->[1]) for @moves;
-    $state_path->spew_utf8_atomic($updated_state);
+    $state_path->spew_utf8($updated_state);
 
     load_project(name => $project->{name});
     my $msg = "Rename track $oldname -> $newname";
