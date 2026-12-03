@@ -10,20 +10,12 @@ use Path::Tiny qw(path);
 
 
 sub save_state {
+
 	logsub((caller(0))[3]);
-	my $filename = shift;
-	my $path = $filename || $file->state_store();
-
-		# remove extension if present
-		
-		$filename =~ s/\.json//;
-
-		# append filename if warranted
-		
-		$filename = 
-				$filename =~ m{/} 	
-									? $filename	# as-is if input contains slashes
-									: join_path(project_dir(),$filename) ;
+	my $filename = shift // $file->state_store();
+	$filename = path($filename)->absolute(project_dir())->stringify;
+	my $path = $filename;
+	$filename =~ s/\.json\z//;
 	$project->{nama_version} = $VERSION;
 
 	# Persistent playback position is always on the project timeline,
@@ -188,8 +180,8 @@ sub decode {
 
 sub restore_state_from_file {
 	logsub((caller(0))[3]);
-	my $filename = shift;
-	$filename //= $file->state_store();
+	my $filename = shift // $file->state_store();
+	$filename = path($filename)->absolute(project_dir())->stringify;
 
 	initialize_marshalling_arrays();
 
