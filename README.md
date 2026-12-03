@@ -1,19 +1,23 @@
-# Nama - ultralight DAW
+# Nama - lightweight audio workstation
 
 ## Description
 
-Nama is suitable for multitrack recording,
-effects-processing, editing, mixing, and other audio tasks.
-Nama uses Ecasound, developed by Kai Vehmanen, for audio
-processing. Nama hosts LADSPA and LV2 plugins, Ecasound
-effects and controllers. It runs with either JACK and ALSA. 
+Nama is a digital audio workstation (DAW) that can
+run in a console or terminal, and has a simple GUI
+for common tasks.
+
+It is suitable for multitrack recording, effects-processing,
+editing, mixing, and other audio tasks.  Nama uses Ecasound,
+developed by Kai Vehmanen, for audio processing. Nama hosts
+LADSPA and LV2 plugins, Ecasound effects and controllers. It
+runs with either JACK and ALSA.
 
 With a few keystrokes you can extract or join desired
 portions of a longer audio file.
 
-Nama is integrated with klick, a metronome, and two MIDI
-sequencers, midish and RtMidi. With a tempo map, timeline
-positions can be addressed by bar/beat/tick notation.
+Nama is integrated with klick, a metronome, and midish a
+MIDI sequencer. With a tempo map, timeline positions can be
+addressed by bar/beat/tick notation.
 
 New projects begin with a mixer, and may include tracks with
 multiple takes, buses, effects, sends, inserts, marks,
