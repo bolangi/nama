@@ -41,6 +41,7 @@ Changes to Audio::Nama
     * fix issue with long replies over NetECI
     * register MIDI devices and nicknames in namarc
     * prevent program exit while recording
+    * trap errors in build scripts
     
 
 1.605 July 4, 2026
