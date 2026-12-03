@@ -3,9 +3,6 @@ FAQ
 Q: Why another DAW for Linux? There are already too many paid
 and freely available applications.
 
-* There are never enough audio applications. Just like
-  good restaurants, there is always room for one more.
-
 * It is text-based (GUI optional) so can run in a console or
   on headless devices without X or wayland. 
 
@@ -41,12 +38,8 @@ and freely available applications.
   call it "classic" -- look of the widget set comes at no
   extra charge ;-)
 
-* I had a question: With an audio processing library
-  providing all necessary primitives and other utilities
-  available to integrate, how hard could DAW housekeeping
-  be?  (Answer: actually pretty hard, lots of refactors were
-  needed... and I got hooked on adding "just one more
-  feature.")
+* There are never enough linux audio applications. Just like
+  good restaurants, there is always room for one more :-)
 
 Q: I can't live without visual metering.
 
