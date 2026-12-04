@@ -585,10 +585,9 @@ sub buffer_settings {
 	# With edit_realtime: 1 and edit mode active, use Nama's realtime
 	# profile to improve fade alignment, overriding realtime_profile.
 	#
-	# Otherwise, realtime_profile: realtime applies only when the routing
-	# graph contains soundcard or JACK I/O. For file-only rendering,
-	# (except for realtime edit conditions) the nonrealtime profile 
-	# is applied.
+	# Realtime_profile: realtime applies only when the routing
+	# graph contains soundcard or JACK I/O. File-only rendering,
+	# uses the nonrealtime profile excepting realtime edit mode.
 
 	my $profile = $config->{realtime_profile} // 'nonrealtime';
 
