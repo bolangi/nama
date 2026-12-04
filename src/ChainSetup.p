@@ -640,7 +640,7 @@ sub buffer_settings {
     my $buffersize = ref $buf ? $buf->{default} : $buf;
     my $globals    = ref $glo ? $glo->{default} : $glo;
 
-    return ("-b", $buffersize, $globals);
+    return "-b:$buffersize $globals";
 }
 
 sub write_chains {
