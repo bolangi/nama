@@ -576,38 +576,71 @@ sub override_from_edge {
 		$attr ? %$attr : ();
 }
 	 						
+sub has_jack_io {
+
+	# Exposed ports only, not necessarily connections.
+	# This is sufficient for ecasound to receive JACK
+	# buffer settings. 
+
+    return 0 unless $g and $jack->{jackd_running};
+
+    my @types = qw(jack_client jack_manual jack_ports_list jack_multi soundcard);
+
+    (grep { $g->has_vertex("${_}_in") or $g->has_vertex("${_}_out") } @types) ? 1 : 0;
+}
+sub require_realtime_edit { $config->{edit_realtime} and ::edit_mode() }
+
 sub buffer_settings {
 
-
-	# With realtime_profile: auto, leave buffering decisions to Ecasound,
-	# which usually makes the best choice.
+	
+    # With JACK I/O and jackd running, set only the double-buffering
+    # option; JACK determines the processing buffer size.
+    #
+    # Otherwise, the following settings control buffering with
+	# direct ALSA I/O or file-only rendering:
+    #
+    # realtime_profile: auto
+    #
+    # Defer buffering decisions to Ecasound, unless the edit
+    # override below applies.
+    #
+    # realtime_profile: realtime
+    #
+    # With soundcard I/O, use a small buffer for processing
+    # ALSA I/O and generous disk buffering.
 	#
-	# With edit_realtime: 1 and edit mode active, use Nama's realtime
-	# profile to improve fade alignment, overriding realtime_profile.
-	#
-	# Realtime_profile: realtime applies only when the routing
-	# graph contains soundcard or JACK I/O. File-only rendering,
-	# uses the nonrealtime profile excepting realtime edit mode.
+    # For file-only rendering, select the nonrealtime profile,
+    # with a large buffer for ALSA I/O. 
+    #
+    # edit_realtime: 1 and edit mode active
+    #
+    # Override auto/nonrealtime settings.
+    # Force the realtime profile's small processing buffer
+    # to improve fade alignment, including file-only rendering.
+	 
+    my $profile = $config->{realtime_profile} // 'nonrealtime';
 
-	my $profile = $config->{realtime_profile} // 'nonrealtime';
-
-	return () if $profile eq 'auto';
-
-	if ($config->{edit_realtime} and ::edit_mode()) {
-		$profile = 'realtime';
+	if (has_jack_io()) {
+		return '-z:db,100000';
 	}
-	elsif ($profile eq 'realtime') {
-		my @fields = qw(soundcard jack_client jack_manual jack_ports_list);
-		$profile = (grep {
-			has_vertex("${_}_in") or has_vertex("${_}_out")
-		} @fields) ? 'realtime' : 'nonrealtime';
-	}
-	my $buf = $config->{engine_buffersize}{$profile};
-	my $glo = $config->{ecasound_globals }{$profile};
+	elsif (require_realtime_edit()) {
+        $profile = 'realtime';
+    }
+    elsif ($profile eq 'realtime') {
+            return ($g->has_vertex('soundcard_in') or $g->has_vertex('soundcard_out'))
+				? 'realtime' 
+				: 'nonrealtime';
+    }
+    return () if $profile eq 'auto';
 
-	# backward compatibility for old default key
-	my $buffersize = ref $buf ? $buf->{default} : $buf;
-	my $globals    = ref $glo ? $glo->{default} : $glo;
+    my $buf = $config->{engine_buffersize}{$profile};
+    my $glo = $config->{ecasound_globals}{$profile};
+
+    # Backward compatibility for the old default key.
+    my $buffersize = ref $buf ? $buf->{default} : $buf;
+    my $globals    = ref $glo ? $glo->{default} : $glo;
+
+    return ("-b", $buffersize, $globals);
 }
 
 sub write_chains {
