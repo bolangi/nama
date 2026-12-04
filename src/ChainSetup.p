@@ -592,32 +592,44 @@ sub require_realtime_edit { $config->{edit_realtime} and ::edit_mode() }
 
 sub buffer_settings {
 
-	
-    # With JACK I/O and jackd running, set only the double-buffering
-    # option; JACK determines the processing buffer size.
-    #
-    # Otherwise, the following settings control buffering with
-	# direct ALSA I/O or file-only rendering:
+    # With JACK I/O and jackd running, enable disk double buffering
+    # (-z:db). JACK determines the processing block size.
+	# No other setting has effect.
+     
+	# Otherwise, namarc settings combined with other setup
+	# attributes determine values for ecasound's three buffering
+	# control options:
+	#	
+	# -b processing block size
+	# -z:db double buffered disk I/O
+	# -z:intbuf extra buffer for ALSA I/O.
     #
     # realtime_profile: auto
     #
-    # Defer buffering decisions to Ecasound, unless the edit
+    # Leave buffering decisions to Ecasound, unless the edit
     # override below applies.
     #
     # realtime_profile: realtime
     #
-    # With soundcard I/O, use a small buffer for processing
-    # ALSA I/O and generous disk buffering.
-	#
-    # For file-only rendering, select the nonrealtime profile,
-    # with a large buffer for ALSA I/O. 
+    # With soundcard I/O, use the realtime profile: a small
+    # processing block size (-b), disk double buffering (-z:db),
+    # and reduced ALSA device buffering (-z:nointbuf).
     #
-    # edit_realtime: 1 and edit mode active
+	# However there is an exception for file-only rendering. 
+	# In that case use the nonrealtime profile.
     #
-    # Override auto/nonrealtime settings.
-    # Force the realtime profile's small processing buffer
-    # to improve fade alignment, including file-only rendering.
-	 
+    # realtime_profile: nonrealtime (default)
+    #
+    # Use a larger processing block (-b), disable disk double
+    # buffering (-z:nodb), and enable ALSA device buffering
+    # (-z:intbuf). 
+    #
+    # edit_realtime: 1, with edit mode active
+	#	    
+	# Force realtime profile. The small processing block size
+	# (-b) improves fade alignment.  This profile applies to
+	# file-only rendering as well.
+	
     my $profile = $config->{realtime_profile} // 'nonrealtime';
 
 	if (has_jack_io()) {
@@ -627,9 +639,9 @@ sub buffer_settings {
         $profile = 'realtime';
     }
     elsif ($profile eq 'realtime') {
-            return ($g->has_vertex('soundcard_in') or $g->has_vertex('soundcard_out'))
-				? 'realtime' 
-				: 'nonrealtime';
+        $profile = ($g->has_vertex('soundcard_in') or $g->has_vertex('soundcard_out'))
+			? 'realtime' 
+			: 'nonrealtime';
     }
     return () if $profile eq 'auto';
 

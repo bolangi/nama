@@ -5,7 +5,6 @@ use FindBin;
 use File::Spec;
 use Text::Balanced qw(extract_codeblock);
 
-# Save in src/ (or t/). An optional source path permits standalone checks:
 # prove -v src/25_buffer_settings.t
 # perl 25_buffer_settings.t /path/to/src/ChainSetup.p
 # Exercise the real routines without loading Nama's UI or audio engines.
@@ -54,8 +53,8 @@ sub reset_case {
     $config->{realtime_profile} = $args{profile} if exists $args{profile};
 }
 
-my $rt = ['-b', 256, '-z:db,100000 -z:nointbuf'];
-my $nonrt = ['-b', 1024, '-z:nodb -z:intbuf'];
+my $rt    = ['-b:256 -z:db,100000 -z:nointbuf'];
+my $nonrt = ['-b:1024 -z:nodb -z:intbuf'];
 my $db = ['-z:db,100000'];
 
 subtest 'JACK I/O detection' => sub {
