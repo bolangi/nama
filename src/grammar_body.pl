@@ -1779,6 +1779,10 @@ exp: /[-+]?\d/
 
 audio_mode: _audio_mode { ::notify("Entering audio mode"); $::mode->{command_mode} = 'audio' }
 midi_mode:  _midi_mode  { ::notify("Entering MIDI mode. Type 'audio-mode' (amd) to return to audio mode." ); $::mode->{command_mode} = 'midi'  }
+
+midi_mode: _midi_mode { ::notify("Entering MIDI mode. Type 'audio-mode' (amd) to return to audio mode."); 
+						$::mode->{command_mode} = 'midi'; 
+						if (my ($track) = ::user_midi_tracks()) { $track->select_track } 1 }
 rtmidi_mode: _rtmidi_mode { ::notify("Entering RtMidi mode. Type 'audio-mode' (amd) to return to audio mode."); $::mode->{command_mode} = 'rtmidi' }
 
 
