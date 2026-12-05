@@ -265,18 +265,18 @@ my $jack_plumbing_code = sub
 	{
 		my ($port1, $port2) = @_;
 		my $debug++;
-		my $config_line = qq{(connect $port1 $port2)};
+		my $config_line = '(connect ' . join(' ', map{ quote($_) } $port1, $port2) . ')';
 		say $fh $config_line; # $fh in lexical scope
 		logpkg('debug', $config_line);
 	};
 my $jack_connect_code = sub
 	{
 		my ($port1, $port2) = @_;
-		my $debug++;
-		my $cmd = qq(jack_connect $port1 $port2);
-		logpkg('debug', $cmd);
-		system($cmd) == 0
-		   or die "system $cmd failed: $?";
+		require ::JackNative;
+		logpkg('debug', "jack_connect $port1 $port2");
+		my $result = ::JackNative::connect_ports($port1, $port2);
+		$result == 0
+		   or die "JACK connection $port1 -> $port2 failed (error $result)\n";
 
 	};
 sub connect_jack_ports_list {
@@ -354,7 +354,9 @@ sub make_connections {
 				?  1 
 				: $line_number % $channels + 1;
 
-		my @ports = map{quote($_)} $external_port, $ecasound_port.$index;
+		# Native calls receive literal names, including any embedded spaces.
+		# The jack-plumbing writer adds its own quotes.
+		my @ports = ($external_port, $ecasound_port.$index);
 
 			  $code->(
 						$direction eq 'in'

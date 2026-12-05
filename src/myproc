@@ -38,6 +38,8 @@ step='generating modules (preproc)'
 		-a p \
 		-b pm 
 mv $LIBPATH/Nama.pm $LIBPATH/../Nama.pm 
+step='copying JACK XS source'
+cp "$MD/src/JackNative.xs" "$LIBPATH/JackNative.xs"
 step='generating tests (preproc)'
 ./preproc $DEBUG -s $MD/src \
          -t $MD/t  \
