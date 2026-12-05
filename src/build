@@ -5,11 +5,11 @@ trap 'status=$?; if [ "$status" -ne 0 ]; then printf "Build failed: %s (exit %s)
 cd "$(dirname "$0")"
 step='generating modules, tests and documentation (myproc)'
 ./myproc "$@"
+cd ..
 if [ ! -f META.json ] && [ ! -f META.yml ]; then
     step='generating metadata (mbtiny)'
     mbtiny regenerate META.json META.yml
 fi
-cd ..
 step='configuring (Build.PL)'
 perl ./Build.PL
 step='building (Build)'
