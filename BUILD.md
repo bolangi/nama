@@ -1,16 +1,20 @@
 # Build Instructions
 
-You may clone Nama's git repository and install from
-source.  It is easier to browse or hack on Nama this
-way. Functionality is separated into a number of files,
-and you will see $::package_var instead of
-$Audio::Nama::package_var.
+You may clone Nama's git repository and install from source.
+It is easier to browse or hack on Nama this way.
+Functionality is separated into a number of files, and you
+will see $::package_var instead of $Audio::Nama::package_var.
+
+Native JACK connections require a C compiler, pkg-config, JACK development
+headers and libraries, and Module::Build::Tiny 0.052 or later. On Debian,
+install build-essential, pkg-config and libjack-jackd2-dev (or the development
+package matching your JACK implementation).
 
 ## Procedure
 
 For typical build and test:
 
-		cpan Text::Template
+		cpanm Text::Template
 		git-clone git://gitlab.com/bolangi/nama.git
 		cd nama/src
 		./build
@@ -23,7 +27,7 @@ To install the module:
 		./Build
 		./Build install
 
-How it works
+## How it works
 
 The build script creates the perl modules for the distribution under the
 nama/lib directory using *.p, *.pl, *.t and other files in the nama/src
