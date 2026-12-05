@@ -16,7 +16,7 @@ Update Slackware:
 
 Install the audio tools and Perl build tools from the official repository:
 
-    sudo slackpkg install perl gcc make libtool pkg-config git curl ffmpeg libsndfile
+    sudo slackpkg install perl gcc make libtool pkg-config git curl ffmpeg libsndfile jack1
 
 Install the additional binary packages from the Salix 15.0 repositories,
 using slapt-get. Continue using slackpkg for official Slackware updates.
@@ -63,7 +63,7 @@ entirely separate from system-managed modules.
 
 2.1 System-wide installation
 
-    sudo cpanm 'Tickit~0.77' 'Object::Pad~0.808' Tickit::Async Tickit::Widgets Tickit::Widget::Scroller File::Copy::Link Audio::Nama
+    sudo cpanm 'Module::Build::Tiny~0.052' 'Tickit~0.77' 'Object::Pad~0.808' Tickit::Async Tickit::Widgets Tickit::Widget::Scroller File::Copy::Link Audio::Nama
 
 2.2 Home directory installation under $HOME/perl5
 
@@ -74,7 +74,7 @@ Set up local::lib:
 
 Then install Nama and its dependencies:
 
-    cpanm 'Tickit~0.77' 'Object::Pad~0.808' Tickit::Async Tickit::Widgets Tickit::Widget::Scroller File::Copy::Link Audio::Nama
+    cpanm 'Module::Build::Tiny~0.052' 'Tickit~0.77' 'Object::Pad~0.808' Tickit::Async Tickit::Widgets Tickit::Widget::Scroller File::Copy::Link Audio::Nama
 
 For Bash, arrange to load this environment in future terminals:
 

@@ -14,7 +14,7 @@ Till then follow these steps:
 
 1. Install dependencies
 
-    sudo apt install libdata-dumper-concise-perl libdata-section-simple-perl libfile-copy-link-perl libfile-find-rule-perl libfile-homedir-perl libgit-repository-perl libgraph-perl libimage-size-perl libio-async-perl libjson-xs-perl liblist-moreutils-perl libobject-pad-perl libparse-recdescent-perl libpath-tiny-perl librole-tiny-perl libsuper-perl libtext-diff-perl libtext-format-perl libtickit-async-perl libtickit-widgets-perl libtickit-widget-scroller-perl libtry-tiny-perl libyaml-tiny-perl cpanminus ecasound ladspa-sdk lilv-utils git ffmpeg midish klick fil-plugins swh-plugins tap-plugins build-essential pkg-config libtool-bin libtermkey-dev libunibilium-dev
+    sudo apt install libdata-dumper-concise-perl libdata-section-simple-perl libfile-copy-link-perl libfile-find-rule-perl libfile-homedir-perl libgit-repository-perl libgraph-perl libimage-size-perl libio-async-perl libjson-xs-perl liblist-moreutils-perl libobject-pad-perl libparse-recdescent-perl libpath-tiny-perl librole-tiny-perl libsuper-perl libtext-diff-perl libtext-format-perl libtickit-async-perl libtickit-widgets-perl libtickit-widget-scroller-perl libtry-tiny-perl libyaml-tiny-perl cpanminus ecasound ladspa-sdk lilv-utils git ffmpeg midish klick fil-plugins swh-plugins tap-plugins build-essential pkg-config libtool-bin libtermkey-dev libunibilium-dev libjack-jackd2-dev
 
 To enable the Tk graphical interface:
 
@@ -30,13 +30,13 @@ entirely separate from system-managed modules.
 
 2.1 System-wide installation
 
-    sudo cpanm 'Tickit~0.77' Audio::Nama
+    sudo cpanm 'Module::Build::Tiny~0.052' 'Tickit~0.77' Audio::Nama
 
 2.2 Home directory installation, under $HOME/perl5
 
     cpanm --local-lib ~/perl5 local::lib
     eval "$(perl -I"$HOME/perl5/lib/perl5" -Mlocal::lib)"
-    cpanm 'Tickit~0.77' Audio::Nama
+    cpanm 'Module::Build::Tiny~0.052' 'Tickit~0.77' Audio::Nama
 
 For Bash, arrange to load this environment in future terminals:
 
