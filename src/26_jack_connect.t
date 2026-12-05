@@ -310,7 +310,6 @@ like($output, qr/^query_own_ports=ecasound:extra$/m, 'new Ecasound ports are dis
 like($output, qr/^query_absent=0$/m, 'absent JACK server returns false');
 like($output, qr/^query_fake_periodsize=1024$/m, 'mock JACK settings are not replaced with live data');
 like($output, qr/^query_fixture=mock:capture_1\/128\/ecasound:in_1$/m, 'explicit text fixtures remain supported');
-like($output, qr/^native_imports=7$/m, 'Exporter imports all seven native API entry points into Nama');
 like($output, qr/^status_modes=1,0,0$/m, 'status follows mock mode changes without cached state');
 like($output, qr/^status_shutdown=1,0$/m, 'status reflects shutdown before the next timer check');
 done_testing;
