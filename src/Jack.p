@@ -6,13 +6,88 @@ no warnings 'uninitialized';
 
 # general functions
 
+my ($jack_monitor_timer, $monitor_buffer_size, $monitor_sample_rate);
+
+sub start_jack_monitor {
+	return if $jack_monitor_timer;
+	return if $config->{opts}->{A} or $config->{opts}->{J};
+	my $started = eval {
+		require ::JackNative;
+		::JackNative::start_monitor();
+	};
+	if ($@) {
+		::notify("JACK monitoring unavailable: $@");
+		return;
+	}
+	return unless $started; # JACK is not running; never start it automatically.
+	$monitor_buffer_size = $monitor_sample_rate = undef;
+	$jack_monitor_timer = ::Util::timer(0, 1, \&poll_jack_monitor);
+	# Establish the initial settings without reporting them as changes.
+	poll_jack_monitor();
+}
+
+sub poll_jack_monitor {
+	my ($xruns, $size, $rate, $shutdown) = ::JackNative::take_events();
+	::notify("JACK: xruns detected (approximately $xruns since the previous check).") if $xruns;
+	if ($size) {
+		::notify("JACK buffer size changed to $size frames.")
+			if defined $monitor_buffer_size and $size != $monitor_buffer_size;
+		$monitor_buffer_size = $size;
+		$jack->{periodsize} = $size;
+	}
+	if ($rate) {
+		::notify("JACK sample rate changed to $rate Hz.")
+			if defined $monitor_sample_rate and $rate != $monitor_sample_rate;
+		$monitor_sample_rate = $rate;
+	}
+	if ($shutdown) {
+		::notify('JACK monitoring client shut down (server stopped or client disconnected).');
+		stop_jack_monitor();
+	}
+}
+
+sub stop_jack_monitor {
+	if ($jack_monitor_timer) {
+		$jack_monitor_timer->stop;
+		$text->{loop}->remove($jack_monitor_timer);
+		undef $jack_monitor_timer;
+	}
+	::JackNative::close_client() if defined &::JackNative::close_client;
+	$monitor_buffer_size = $monitor_sample_rate = undef;
+}
+
 sub jack_running {
-	qx(jack_lsp > /dev/null 2>&1);
-	$? == 0
+	return $jack->{jackd_running} // 0 if $config->{opts}->{J};
+	return 0 if $config->{opts}->{A};
+	require ::JackNative;
+	::JackNative::is_running();
+}
+
+sub jack_port_names {
+	return grep { /:/ } keys $jack->{clients}->%* if $config->{opts}->{J};
+	require ::JackNative;
+	map { $_->{name} } ::JackNative::ports()->@*;
+}
+
+sub store_native_jack_ports {
+	my ($ports, $directions) = @_;
+	for my $port (@$ports) {
+		next if $port->{type} eq '8 bit raw midi';
+		for my $name ($port->{name}, $port->{aliases}->@*) {
+			my ($client, $short_name) = client_port($name);
+			next unless defined $client;
+			if ($directions and length $port->{direction}) {
+				push $jack->{clients}->{$name}->{$port->{direction}}->@*, $name;
+				push $jack->{clients}->{$client}->{$port->{direction}}->@*, $name;
+			}
+			$jack->{clients}->{$client}->{$short_name}->{latency} = $port->{latency};
+		}
+	}
 }
 
 sub update_jack_client_list {
 	state $warn_count;
+	return if $config->{opts}->{J} or $config->{opts}->{A};
 	#logsub((caller(0))[3]);
 	# cache current JACK status
 	
@@ -20,15 +95,14 @@ sub update_jack_client_list {
 	return if $this_engine->started();
 
 	if( $jack->{jackd_running} = jack_running() ){
+		start_jack_monitor();
 		# reset our clients data 
 		$jack->{clients} = {};
 
 		parse_ports_list();
 
-		my ($bufsize) = qx(jack_bufsize);
-		($jack->{periodsize}) = $bufsize =~ /(\d+)/;
-		my ($sample_rate) = qx(jack_samplerate);
-		chomp $sample_rate;
+		my ($bufsize, $sample_rate) = ::JackNative::settings();
+		$jack->{periodsize} = $bufsize;
 		$project->{name} 
 			and $sample_rate != $project->{sample_rate} 
 			and ($warn_count == 1 or $warn_count % 8 == 0) # warn less often
@@ -67,51 +141,20 @@ sub jack_client_array {
 	$jack->{clients}->{$name}{$direction} // []
 }
 
-sub jacks_get_port_latency {
-	logsub((caller(0))[3]);
-	delete $jack->{clients};
-
-my $jc;
-
-$jc = jacks::JsClient->new("watch latency", undef, $jacks::JackNullOption, 0);
-
-my $plist =  $jc->getPortNames(".");
-
-for (my $i = 0; $i < $plist->length(); $i++) {
-    my $pname = $plist->get($i);
-	my ($client_name,$port_name) = client_port($pname);
-
-	logpkg('debug',qq(client: $client_name, port: $port_name));
-
-    my $port = $jc->getPort($pname);
-
-	#my @connections = $jc->getAllConnections($client_name, $port_name);
-	#say for @connections;
-
-    my $platency = $port->getLatencyRange($jacks::JackPlaybackLatency);
-    my $pmin = $platency->min();
-    my $pmax = $platency->max();
-    logpkg('debug',"$pname: playback Latency [ $pmin $pmax ]");
-	$jack->{clients}->{$client_name}->{$port_name}->{latency}->{playback}->{min} 
-		= $pmin;
-	$jack->{clients}->{$client_name}->{$port_name}->{latency}->{playback}->{max} 
-		= $pmax;
-
-    my $clatency = $port->getLatencyRange($jacks::JackCaptureLatency);
-    my $cmin = $clatency->min();
-    my $cmax = $clatency->max();
-    logpkg('debug',"$pname: capture Latency [ $cmin $cmax ]");
-	$jack->{clients}->{$client_name}->{$port_name}->{latency}->{capture}->{min} 
-		= $cmin;
-	$jack->{clients}->{$client_name}->{$port_name}->{latency}->{capture}->{max} 
-		= $cmax;
-}
-
-
-}
+# Compatibility entry point: latency queries no longer need the jacks binding.
+sub jacks_get_port_latency { parse_port_latency() }
 
 sub parse_port_connections {
-	my $j = shift || qx(jack_lsp -c 2> /dev/null); 
+	unless (@_) {
+		$jack->{connections} = {};
+		return if $config->{opts}->{J};
+		require ::JackNative;
+		$jack->{connections} = {
+			map { $_->{name} => $_->{connections} } ::JackNative::ports()->@*
+		};
+		return;
+	}
+	my $j = shift;
 	return unless $j;
 
 	# initialize
@@ -138,9 +181,14 @@ sub jack_port_to_nama {
 	
 sub parse_port_latency {
 	
-	# default to use output of jack_lsp -l
-	
-	my $j = shift || qx(jack_lsp -l 2> /dev/null); 
+	# Explicit text is retained for fixtures; live queries use libjack.
+	unless (@_) {
+		return if $config->{opts}->{J};
+		require ::JackNative;
+		store_native_jack_ports(::JackNative::ports(), 0);
+		return;
+	}
+	my $j = shift;
 	logpkg('debug', "latency input $j");
 	
 	state $port_latency_re = qr(
@@ -213,10 +261,16 @@ sub parse_port_latency {
 
 sub parse_ports_list {
 
-	# default to output of jack_lsp -p
-	
+	# Explicit text is retained for fixtures; live queries use libjack.
 	logsub((caller(0))[3]);
-	my $j = shift || qx(jack_lsp -tp 2> /dev/null); 
+	unless (@_) {
+		return if $config->{opts}->{J};
+		require ::JackNative;
+		$jack->{clients} = {};
+		store_native_jack_ports(::JackNative::ports(), 1);
+		return;
+	}
+	my $j = shift;
 	logpkg('debug', "input: $j");
 
 	# convert to single lines
@@ -389,17 +443,17 @@ sub port_mapping {
 
 sub register_other_ports { 
 	return unless $jack->{jackd_running};
-	$jack->{is_other_port} = { map{ chomp; $_ => 1 } qx(jack_lsp) } 
+	$jack->{is_other_port} = { map { $_ => 1 } jack_port_names() };
 }
 
 sub register_own_ports { # distinct from other Nama instances 
 	return unless $jack->{jackd_running};
 	$jack->{is_own_port} = 
 	{ 
-		map{chomp; $_ => 1}
+		map { $_ => 1 }
 		grep{ ! $jack->{is_other_port}->{$_} }
-		grep{ /^$config->{ecasound_jack_client_name}/ } 
-		qx(jack_lsp)
+		grep { index($_, $config->{ecasound_jack_client_name}) == 0 }
+		jack_port_names()
 	} 
 }
 
