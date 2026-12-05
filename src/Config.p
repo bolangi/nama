@@ -184,10 +184,6 @@ PROJECT_ROOT
 	$default_config =~ s/^project_root.*$/project_root: $default_project_root/m;
 	$config->{root_dir} = $default_project_root;
 	if ($reply !~ /n/i){
-		
-		# create path nama/Untitled/.wav
-		
-		mkpath( join_path($default_project_root, qw(Untitled .wav)) );
 		# needed for $file->user_customization() to resolve in next line
 		path($file->user_customization())->spew_utf8(get_data_section('custom_pl'));
 	} else {
