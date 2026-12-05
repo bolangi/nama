@@ -1,1 +1,1 @@
-perl -I ../lib ../script/nama $@
+perl -Mblib=../blib -I ../lib ../script/nama $@
