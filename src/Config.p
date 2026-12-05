@@ -179,15 +179,15 @@ PROJECT_ROOT
 	my $reply = <STDIN>;
 	chomp $reply;
 	my $default_config = get_data_section("default_namarc");
+	my $default_project_root = join_path($ENV{HOME}, 'nama');
+	# Set the project root even when directory creation is declined.
+	$default_config =~ s/^project_root.*$/project_root: $default_project_root/m;
+	$config->{root_dir} = $default_project_root;
 	if ($reply !~ /n/i){
-		# write project root path into default namarc
-		$default_config =~ s/^project_root.*$/project_root: $ENV{HOME}\/nama/m;
 		
 		# create path nama/Untitled/.wav
 		
-		my $default_project_root = join_path($ENV{HOME}, 'nama');
 		mkpath( join_path($default_project_root, qw(Untitled .wav)) );
-		$config->{root_dir} = $default_project_root; 
 		# needed for $file->user_customization() to resolve in next line
 		path($file->user_customization())->spew_utf8(get_data_section('custom_pl'));
 	} else {
