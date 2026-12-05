@@ -14,7 +14,7 @@ package matching your JACK implementation).
 
 For typical build and test:
 
-		cpanm Text::Template
+		cpanm Text::Template App::ModuleBuildTiny
 		git-clone git://gitlab.com/bolangi/nama.git
 		cd nama/src
 		./build
