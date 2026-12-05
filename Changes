@@ -5,6 +5,8 @@ Changes to Audio::Nama
     * revised GUI for common recording/mixing scenarios
     * common event architecture for GUI and terminal interface
     * works with JACK served by Pipewire or jackd, also ALSA
+    * replace calls to external utilities with libjack API calls
+    * report JACK xruns, changes to buffersize, sample_rate, shutdown
     * full support for metronome and tempo maps, including tempo ramp
     * indicate positions by bar/beat or bar/beat/tick
     * indicate positions by H:M:S or M:S
