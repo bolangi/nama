@@ -1777,9 +1777,16 @@ exp: /[-+]?\d/
 # minutes: value 'm' {$item{value}*60  } 
 # seconds: value 's' {$item{value}     }
 
-audio_mode: _audio_mode { ::notify("Entering audio mode"); $::mode->{command_mode} = 'audio' }
-midi_mode:  _midi_mode  { ::notify("Entering MIDI mode. Type 'audio-mode' (amd) to return to audio mode." ); $::mode->{command_mode} = 'midi'  }
-
+audio_mode: _audio_mode { 	if ($::mode->{command_mode} ne 'audio') 
+								{ 
+									::notify("Entering audio mode"); 
+									$::mode->{command_mode} = 'audio'; 
+									if (my ($track) = grep { not $_->group eq 'midi' and not $_->hide } ::user_tracks() )
+						   				{
+										$track->select_track 
+										} 
+								}
+					   	1 }
 midi_mode: _midi_mode { ::notify("Entering MIDI mode. Type 'audio-mode' (amd) to return to audio mode."); 
 						$::mode->{command_mode} = 'midi'; 
 						if (my ($track) = ::user_midi_tracks()) { $track->select_track } 1 }
