@@ -27,6 +27,8 @@ t/17_waveform_marks.t
 t/18_runtime_paths.t
 t/19_start_clip_name.t
 t/20_track_names.t
+t/26_jack_connect.t
+t/data/fake_jack_connect.c
 t/22_channel_routing.t
 t/data/fake_effects_cache.json
 lib/Audio/Nama.pm
@@ -50,6 +52,8 @@ lib/Audio/Nama/Text.pm
 lib/Audio/Nama/Object.pm
 lib/Audio/Nama/Grammar.pm
 lib/Audio/Nama/Jack.pm
+lib/Audio/Nama/JackNative.pm
+lib/Audio/Nama/JackNative.xs
 lib/Audio/Nama/WavModify.pm
 lib/Audio/Nama/Midi.pm
 lib/Audio/Nama/Bunch.pm

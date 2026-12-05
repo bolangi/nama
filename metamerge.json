@@ -1,5 +1,12 @@
 {
   "name": "Audio-Nama",
+  "prereqs": {
+    "configure": {
+      "requires": {
+        "Module::Build::Tiny": "0.052"
+      }
+    }
+  },
   "license": [
     "artistic_2"
   ]
