@@ -58,6 +58,7 @@ use Path::Tiny;
 
 use ::Assign qw(:all);
 use ::Globals qw(:all);
+use ::JackNative qw(:all);
 use ::Util qw(:all);
 
 # Import the two user-interface classes

@@ -180,12 +180,16 @@ is_running()
   CODE:
     RETVAL = 0;
     if (!atomic_load(&server_gone)) {
-        /* Preserve jack_lsp's quiet absence check, then restore the caller's
-         * error handler. Normal queries and connections retain diagnostics. */
-        saved_error = jack_error_callback;
-        jack_set_error_function(ignore_probe_error);
-        RETVAL = open_connection_client(&status);
-        jack_set_error_function(saved_error);
+        if (connection_client != NULL) {
+            RETVAL = 1;
+        } else {
+            /* Preserve jack_lsp's quiet absence check, then restore the caller's
+             * error handler. Normal queries and connections retain diagnostics. */
+            saved_error = jack_error_callback;
+            jack_set_error_function(ignore_probe_error);
+            RETVAL = open_connection_client(&status);
+            jack_set_error_function(saved_error);
+        }
     }
   OUTPUT:
     RETVAL

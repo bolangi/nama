@@ -8,12 +8,18 @@ no warnings 'uninitialized';
 
 my ($jack_monitor_timer, $monitor_buffer_size, $monitor_sample_rate);
 
+# Nama's mock options belong here; JackNative reports only the server state.
+sub jackd_running {
+    return 1 if $config->{opts}->{J};
+    return 0 if $config->{opts}->{A};
+    ::JackNative::is_running();
+}
+
 sub start_jack_monitor {
 	return if $jack_monitor_timer;
 	return if $config->{opts}->{A} or $config->{opts}->{J};
 	my $started = eval {
-		require ::JackNative;
-		::JackNative::start_monitor();
+		start_monitor();
 	};
 	if ($@) {
 		::notify("JACK monitoring unavailable: $@");
@@ -27,7 +33,7 @@ sub start_jack_monitor {
 }
 
 sub poll_jack_monitor {
-	my ($xruns, $size, $rate, $shutdown) = ::JackNative::take_events();
+	my ($xruns, $size, $rate, $shutdown) = take_events();
 	::notify("JACK: xruns detected (approximately $xruns since the previous check).") if $xruns;
 	if ($size) {
 		::notify("JACK buffer size changed to $size frames.")
@@ -52,21 +58,13 @@ sub stop_jack_monitor {
 		$text->{loop}->remove($jack_monitor_timer);
 		undef $jack_monitor_timer;
 	}
-	::JackNative::close_client() if defined &::JackNative::close_client;
+	close_client();
 	$monitor_buffer_size = $monitor_sample_rate = undef;
-}
-
-sub jack_running {
-	return $jack->{jackd_running} // 0 if $config->{opts}->{J};
-	return 0 if $config->{opts}->{A};
-	require ::JackNative;
-	::JackNative::is_running();
 }
 
 sub jack_port_names {
 	return grep { /:/ } keys $jack->{clients}->%* if $config->{opts}->{J};
-	require ::JackNative;
-	map { $_->{name} } ::JackNative::ports()->@*;
+	map { $_->{name} } ports()->@*;
 }
 
 sub store_native_jack_ports {
@@ -89,19 +87,19 @@ sub update_jack_client_list {
 	state $warn_count;
 	return if $config->{opts}->{J} or $config->{opts}->{A};
 	#logsub((caller(0))[3]);
-	# cache current JACK status
+	# Refresh the port list while Ecasound is idle.
 	
 	# skip if Ecasound is busy
 	return if $this_engine->started();
 
-	if( $jack->{jackd_running} = jack_running() ){
+	if (jackd_running()) {
 		start_jack_monitor();
 		# reset our clients data 
 		$jack->{clients} = {};
 
 		parse_ports_list();
 
-		my ($bufsize, $sample_rate) = ::JackNative::settings();
+		my ($bufsize, $sample_rate) = settings();
 		$jack->{periodsize} = $bufsize;
 		$project->{name} 
 			and $sample_rate != $project->{sample_rate} 
@@ -148,9 +146,8 @@ sub parse_port_connections {
 	unless (@_) {
 		$jack->{connections} = {};
 		return if $config->{opts}->{J};
-		require ::JackNative;
 		$jack->{connections} = {
-			map { $_->{name} => $_->{connections} } ::JackNative::ports()->@*
+			map { $_->{name} => $_->{connections} } ports()->@*
 		};
 		return;
 	}
@@ -184,8 +181,7 @@ sub parse_port_latency {
 	# Explicit text is retained for fixtures; live queries use libjack.
 	unless (@_) {
 		return if $config->{opts}->{J};
-		require ::JackNative;
-		store_native_jack_ports(::JackNative::ports(), 0);
+		store_native_jack_ports(ports(), 0);
 		return;
 	}
 	my $j = shift;
@@ -265,9 +261,8 @@ sub parse_ports_list {
 	logsub((caller(0))[3]);
 	unless (@_) {
 		return if $config->{opts}->{J};
-		require ::JackNative;
 		$jack->{clients} = {};
-		store_native_jack_ports(::JackNative::ports(), 1);
+		store_native_jack_ports(ports(), 1);
 		return;
 	}
 	my $j = shift;
@@ -326,9 +321,8 @@ my $jack_plumbing_code = sub
 my $jack_connect_code = sub
 	{
 		my ($port1, $port2) = @_;
-		require ::JackNative;
 		logpkg('debug', "jack_connect $port1 $port2");
-		my $result = ::JackNative::connect_ports($port1, $port2);
+		my $result = connect_ports($port1, $port2);
 		$result == 0
 		   or die "JACK connection $port1 -> $port2 failed (error $result)\n";
 
@@ -345,7 +339,7 @@ sub connect_jack_ports_list {
 			::ChainSetup::engine_tracks();
 
 	# we need JACK
-	return if ! $jack->{jackd_running};
+	return if ! jackd_running();
 
 	# We need tracks to configure
 	return if ! @source_tracks and ! @send_tracks;
@@ -442,12 +436,12 @@ sub port_mapping {
 }
 
 sub register_other_ports { 
-	return unless $jack->{jackd_running};
+	return unless jackd_running();
 	$jack->{is_other_port} = { map { $_ => 1 } jack_port_names() };
 }
 
 sub register_own_ports { # distinct from other Nama instances 
-	return unless $jack->{jackd_running};
+	return unless jackd_running();
 	$jack->{is_own_port} = 
 	{ 
 		map { $_ => 1 }

@@ -28,6 +28,8 @@ $builder->link(objects => $object,
 
 my $probe = <<'PERL';
 use Audio::Nama::JackNative;
+use Scalar::Util qw(refaddr);
+BEGIN { print 'native_independent=', (exists $INC{'Audio/Nama/Globals.pm'} ? 0 : 1), "\n"; }
 my $connect = \&Audio::Nama::JackNative::connect_ports;
 my $close = \&Audio::Nama::JackNative::close_client;
 my @ports = ('synth out:left', 'ecasound:track in_in_1');
@@ -51,6 +53,7 @@ print 'retry=', $connect->(@ports), "\n";
 {
     package Audio::Nama;
     use Audio::Nama::Globals qw(:all);
+    use Audio::Nama::JackNative qw(:all);
     sub logpkg { }
     sub sleeper { }
     sub project_root { '.' }
@@ -70,7 +73,7 @@ print 'retry=', $connect->(@ports), "\n";
 }
 require Audio::Nama::Jack;
 $Audio::Nama::config = { ecasound_jack_client_name => 'ecasound' };
-$Audio::Nama::jack = { jackd_running => 1, clients => { $ports[0] => {} } };
+$Audio::Nama::jack = { clients => { $ports[0] => {} } };
 Audio::Nama::connect_jack_ports_list();
 print "routing=ok\n";
 
@@ -195,7 +198,7 @@ print 'query_own_ports=', join('|', sort keys $Audio::Nama::jack->{is_own_port}-
 Audio::Nama::stop_jack_monitor();
 {
     local $ENV{NAMA_TEST_JACK_OPEN_FAIL} = 1;
-    print 'query_absent=', Audio::Nama::jack_running(), "\n";
+    print 'query_absent=', Audio::Nama::jackd_running(), "\n";
 }
 $Audio::Nama::config->{opts}->{J} = 1;
 $Audio::Nama::jack->{periodsize} = 1024;
@@ -209,6 +212,33 @@ print 'query_fixture=', join('/',
     $Audio::Nama::jack->{clients}->{mock}->{output}->[0],
     $Audio::Nama::jack->{clients}->{mock}->{capture_1}->{latency}->{capture}->{max},
     $Audio::Nama::jack->{connections}->{'mock:capture_1'}->[0]), "\n";
+
+my @exports = qw(is_running connect_ports settings ports start_monitor take_events close_client);
+{
+    no strict 'refs';
+    my $aliases = grep {
+        defined &{"Audio::Nama::$_"} and
+        refaddr(\&{"Audio::Nama::$_"}) == refaddr(\&{"Audio::Nama::JackNative::$_"})
+    } @exports;
+    print "native_imports=$aliases\n";
+}
+{
+    local $ENV{NAMA_TEST_JACK_OPEN_FAIL} = 1;
+    $Audio::Nama::config->{opts} = { J => 1, A => 0 };
+    my $fake_jack = Audio::Nama::jackd_running();
+    my $native_absent = Audio::Nama::JackNative::is_running();
+    print "native_ignores_mock=$native_absent\n";
+    $Audio::Nama::config->{opts} = { J => 0, A => 1 };
+    my $fake_alsa = Audio::Nama::jackd_running();
+    $Audio::Nama::config->{opts} = { J => 0, A => 0 };
+    my $absent = Audio::Nama::jackd_running();
+    print "status_modes=$fake_jack,$fake_alsa,$absent\n";
+}
+my $live_status = Audio::Nama::jackd_running();
+$connect->('shutdown', $ports[1]);
+my $dead_status = Audio::Nama::jackd_running();
+print "status_shutdown=$live_status,$dead_status\n";
+Audio::Nama::close_client();
 PERL
 
 local $ENV{LD_LIBRARY_PATH} = join ':', $tmp,
@@ -230,6 +260,8 @@ open my $child, '-|', $^X, "-I$arch", "-I$lib", '-e', $probe
 my $output = do { local $/; <$child> } // '';
 close $child;
 is($?, 0, 'native probe exits successfully');
+like($output, qr/^native_independent=1$/m, 'JackNative loads without Nama globals');
+like($output, qr/^native_ignores_mock=0$/m, 'native status ignores Nama mock options');
 like($output, qr/^connect=0$/m, 'literal port names with spaces connect');
 like($output, qr/^duplicate=0$/m, 'persistent client accepts an existing connection');
 like($output, qr/^missing=1$/m, 'connection errors are returned');
@@ -278,4 +310,7 @@ like($output, qr/^query_own_ports=ecasound:extra$/m, 'new Ecasound ports are dis
 like($output, qr/^query_absent=0$/m, 'absent JACK server returns false');
 like($output, qr/^query_fake_periodsize=1024$/m, 'mock JACK settings are not replaced with live data');
 like($output, qr/^query_fixture=mock:capture_1\/128\/ecasound:in_1$/m, 'explicit text fixtures remain supported');
+like($output, qr/^native_imports=7$/m, 'Exporter imports all seven native API entry points into Nama');
+like($output, qr/^status_modes=1,0,0$/m, 'status follows mock mode changes without cached state');
+like($output, qr/^status_shutdown=1,0$/m, 'status reflects shutdown before the next timer check');
 done_testing;
