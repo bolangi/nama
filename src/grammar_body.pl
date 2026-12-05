@@ -303,7 +303,7 @@ save_state: _save_state save_target message(?) {
 	
 	if(  ! $::config->{use_git} or $name =~ /\.json$/ )
 	{
-	 	::notify("saving as file\n"), ::save_state( $name)
+	 	::notify("saving as file"), ::save_state(::join_path(::project_dir(), $name))
 	}
 	else 
 	{

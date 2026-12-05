@@ -13,7 +13,6 @@ sub save_state {
 
 	logsub((caller(0))[3]);
 	my $filename = shift // $file->state_store();
-	$filename = path($filename)->absolute(project_dir())->stringify;
 	my $path = $filename;
 	$filename =~ s/\.json\z//;
 	$project->{nama_version} = $VERSION;

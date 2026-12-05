@@ -297,7 +297,7 @@ sub new_project_template {
 	# save current project status to temp state file 
 	
 	my $previous_state = '_previous_state.json';
-	save_state($previous_state);
+	save_state(join_path(project_dir(), $previous_state));
 
 	# edit current project into a template
 	
