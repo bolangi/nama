@@ -276,16 +276,16 @@ sub get_class {
 	$io_class{$type} or croak "unrecognized IO type: $type"
 }
 sub soundcard_input_type_string {
-	$jack->{jackd_running} ? 'jack_multi_in' : 'soundcard_device_in'
+	::jackd_running() ? 'jack_multi_in' : 'soundcard_device_in'
 }
 sub soundcard_output_type_string {
-	$jack->{jackd_running} ? 'jack_multi_out' : 'soundcard_device_out'
+	::jackd_running() ? 'jack_multi_out' : 'soundcard_device_out'
 }
 sub soundcard_input_device_string {
-	$jack->{jackd_running} ? 'system' : $config->{alsa_capture_device}
+	::jackd_running() ? 'system' : $config->{alsa_capture_device}
 }
 sub soundcard_output_device_string {
-	$jack->{jackd_running} ? 'system' : $config->{alsa_playback_device}
+	::jackd_running() ? 'system' : $config->{alsa_playback_device}
 }
 
 sub jack_multi_route {
@@ -387,7 +387,7 @@ sub device_id ($self) {
 sub _format { $::setup->{wav_info}->{$_[0]->full_path}->{format} };
 sub _source_channels ($self) { ::channels(::wav_format($self->full_path)) }
 sub ecs_extra { $_[0]->mono_to_stereo}
-sub client { 'system' if $jack->{jackd_running} } 
+sub client { 'system' if ::jackd_running() }
 sub ports { 'system:capture_1' }
 }
 {
