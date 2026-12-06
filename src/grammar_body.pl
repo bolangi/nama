@@ -1781,7 +1781,7 @@ audio_mode: _audio_mode { 	if ($::mode->{command_mode} ne 'audio')
 								{ 
 									::notify("Entering audio mode"); 
 									$::mode->{command_mode} = 'audio'; 
-									if (my ($track) = grep { not $_->group eq 'midi' and not $_->hide } ::user_tracks() )
+									if (my ($track) = grep { not $_->group eq 'Midi' and not $_->hide } ::user_tracks() )
 						   				{
 										$track->select_track 
 										} 
