@@ -198,8 +198,11 @@ OTHER
 		path($config_path)->spew_utf8($default_config);
 	}
 	sleep 1;
-	::notify("\n.... Done!\n\nPlease edit $config_path and restart Nama.");
-	::notify("Exiting.");
+	::notify(<<~"END");
+	....Done!  Now you can restart Nama.
+	Edit $config_path if you need to change these defaults in future.
+	Exiting
+	END
 	exit;	
 	}
 }
