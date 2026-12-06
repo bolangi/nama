@@ -1321,56 +1321,59 @@ sub make_scale {
 
 
 	
-	if 	($display_type eq q(scale) ) { 
+	my $param = $fx_cache->{registry}->[$i]->{params}->[$p];
+	# An unbounded parameter has no honest slider range.
+	$display_type = 'field' if $display_type eq 'scale'
+		and (not defined $param->{begin} or not defined $param->{end});
 
-		# return scale type controller widgets
+	if ($display_type eq 'scale') {
 		my $frame = ($p{parent}->$*)->Frame;
-			
-
-		#return ($p{parent}->$*)->Scale(
-		
-		my $log_display;
-		
-		my $controller = $frame->Scale(
-			-variable => \$FX->{params}->[$p],
-			-orient => 'horizontal',
-			-from   =>  $fx_cache->{registry}->[$i]->{params}->[$p]->{begin},
-			-to     =>  $fx_cache->{registry}->[$i]->{params}->[$p]->{end},
-			-resolution => resolution($i, $p),
-		  -width => 12,
-		  -length => $p{length} ? $p{length} : 100,
-		  -command => sub { ::update_ecasound_effect($id, $p, $FX->params->[$p]) },
-			-state => $FX->is_read_only($p) ? 'disabled' : 'normal',
-		  );
-
-		# auxiliary field for logarithmic display
-		if ( is_log_scale($i, $p)  )
-		#	or $code eq 'ea') 
-			{
-			my $log_display = $frame->Label(
-				-text => exp $fx_cache->{registry}->[$i]->{params}->[$p]->{default},
-				-width => 5,
-				);
-			$controller->configure(
-				-variable => \$FX->{params_log}->[$p],
-		  		-command => sub { 
-					$FX->params->[$p] = exp $FX->params_log->[$p];
-					::update_ecasound_effect($id, $p, $FX->params->[$p]);
-					$log_display->configure(
-						-text => 
-						$fx_cache->{registry}->[$i]->{params}->[$p]->{name} =~ /hz|frequency/i
-							? int $FX->params->[$p]
-							: dn($FX->params->[$p], 1)
-						);
-					}
-				);
-		$log_display->grid($controller);
+		my ($from, $to) = @{$param}{qw(begin end)};
+		my $logarithmic = is_log_scale($i, $p);
+		# Continuous sliders preserve values; integer/toggle hints remain discrete.
+		my $step = ($param->{hint} // '') =~ /integer|toggled/i ? 1 : 0;
+		my $variable = \$FX->{params}->[$p];
+		my $value_display = $frame->Label(
+			-text => scale_display_value($param, $FX->params->[$p]), -width => 7);
+		my $last_position;
+		if ($logarithmic) {
+			# A positive floor is a slider choice, not a plugin bound/default.
+			my $floor = $from > 0 ? $from : ($to > 0.0001 ? 0.0001 : $to / 1000);
+			($from, $to) = (log($floor), log($to));
+			$step = 0; # Tk continuous resolution; do not round logarithms.
+			my $value = $FX->params->[$p];
+			$value = $floor unless defined $value and $value > $floor;
+			$last_position = log($value);
+			$last_position = $to if $last_position > $to;
+			$FX->{params_log}->[$p] = $last_position;
+			$variable = \$FX->{params_log}->[$p];
 		}
-		else { $controller->grid; }
-
+		my $controller = $frame->Scale(
+			-variable => $variable,
+			-orient => 'horizontal',
+			-from => $from, -to => $to, -resolution => $step,
+			# Hide Tk's numeric label: it shares precision with the linked value.
+			-digits => 17, -showvalue => 0,
+			-width => 12,
+			-length => $p{length} ? $p{length} : 100,
+			-command => sub {
+				if ($logarithmic) {
+					my $position = $FX->{params_log}->[$p];
+					# Initializing a slider must not replace an exact zero or
+					# an out-of-range value with the slider's visual endpoint.
+					return if abs($position - $last_position) < 1e-12;
+					$last_position = $position;
+					$FX->params->[$p] = exp($position);
+				}
+				$value_display->configure(
+					-text => scale_display_value($param, $FX->params->[$p]));
+				::update_ecasound_effect($id, $p, $FX->params->[$p]);
+			},
+			-state => $FX->is_read_only($p) ? 'disabled' : 'normal',
+		);
+		$value_display->grid($controller);
 		return $frame;
-
-	}	
+	}
 
 	elsif ($display_type eq q(field) ){ 
 
@@ -1388,9 +1391,24 @@ sub make_scale {
 
 }
 
+# Formatting affects only label text, never the effect parameter or slider value.
+sub scale_display_value ($param, $value) {
+	return '' unless defined $value;
+	return int($value) if ($param->{hint} // '') =~ /integer|toggled/i
+		or $param->{name} =~ /hz|frequency/i;
+	# Keep tiny nonzero values visible instead of displaying a misleading zero.
+	return sprintf('%.3g', $value) if $value != 0 and abs($value) < 0.1;
+	dn($value, 1)
+}
+
 sub is_log_scale {
 	my ($i, $p) = @_;
-	$fx_cache->{registry}->[$i]->{params}->[$p]->{hint} =~ /logarithm/ 
+	my $param = $fx_cache->{registry}->[$i]->{params}->[$p];
+	# Negative ranges and discrete controls cannot use this log mapping.
+	($param->{hint} // '') =~ /logarithm/
+		and ($param->{hint} // '') !~ /integer|toggled/i
+		and defined $param->{begin} and $param->{begin} >= 0
+		and defined $param->{end} and $param->{end} > $param->{begin}
 }
 sub resolution {
 	my ($i, $p) = @_;

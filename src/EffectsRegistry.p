@@ -435,9 +435,6 @@ sub get_ladspa_hints{
 			my @names;
 			for my $p (@lines) {
 				next if $p =~ /^\s*$/;
-				$p =~ s/\.{3}/10/ if $p =~ /amplitude|gain/i;
-				$p =~ s/\.{3}/60/ if $p =~ /delay|decay/i;
-				$p =~ s(\.{3})($config->{sample_rate}/2) if $p =~ /frequency/i;
 				$p =~ /$paramre/;
 				my ($name, $rest) = ($1, $2);
 				my ($dir, $type, $range, $default, $hint) = 
@@ -493,45 +490,34 @@ sub get_lv2_hints {
 	map { $fx_cache->{lv2_help}->{"elv2:$_"} = join '', ::AnalyseLV2::lv2_help($_) } @plugins;
 }
 
+# Preserve missing bounds/defaults and all values in plugin units.
 sub srate_val ($input) {
+	return undef unless defined $input;
 	my $val_re = qr/(
 			[+-]? 			# optional sign
 			\d+				# one or more digits
 			(\.\d+)?	 	# optional decimal
 			(e[+-]?\d+)?  	# optional exponent
 	)/ix;					# case insensitive e/E
-	my ($val) = $input =~ /$val_re/; #  or carp "no value found in input: $input\n";
-	$val * ( $input =~ /srate/ ? $config->{sample_rate} : 1 )
+	my ($val) = $input =~ /$val_re/;
+	return undef unless defined $val;
+	$val * ($input =~ /srate/i ? $config->{sample_rate} : 1)
 }
-	
+
 sub range ($name, $range, $default, $hint, $plugin_label) {
-	my $multiplier = 1;;
 	my ($beg, $end) = split /\s+to\s+/, $range;
-	$beg = 		srate_val( $beg );
-	$end = 		srate_val( $end );
-	$default = 	srate_val( $default );
-	$default = $default || $beg;
-	logpkg('debug', "beg: $beg, end: $end, default: $default");
-	if ( $name =~ /gain|amplitude/i ){
-		$beg = 0.01 unless $beg;
-		$end = 0.01 unless $end;
+	$beg = srate_val($beg);
+	$end = srate_val($end);
+	$default = srate_val($default);
+	$default //= $beg;
+	my $resolution;
+	if (($hint // '') =~ /integer|toggled/i) {
+		$resolution = 1;
 	}
-	my $resolution = ($end - $beg) / 100;
-	if    ($hint =~ /integer|toggled/i ) { $resolution = 1; }
-	elsif ($hint =~ /logarithmic/ ) {
-
-		$beg = round ( log $beg ) if $beg;
-		$end = round ( log $end ) if $end;
+	elsif (defined $beg and defined $end) {
 		$resolution = ($end - $beg) / 100;
-		$default = $default ? round (log $default) : $default;
 	}
-	
-	$resolution = d2( $resolution + 0.002) if $resolution < 1  and $resolution > 0.01;
-	$resolution = dn ( $resolution, 3 ) if $resolution < 0.01;
-	$resolution = int ($resolution + 0.1) if $resolution > 1 ;
-	
 	($beg, $end, $default, $resolution)
-
 }
 sub integrate_ladspa_hints {
 	logsub((caller(0))[3]);

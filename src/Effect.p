@@ -69,25 +69,10 @@ sub new {
 
 	my $parent_id = $args{parent};
 
-	# set defaults for effects without values provided
-	# but skip controllers
-	
-	# append_effect() also assigns defaults, so why not
-	# do all the assigning here?
-	
-	if (! $parent_id and ! $args{params}){
-		my @vals;
-		logpkg('debug', "no settings found, loading defaults if present");
-		
-		# if the effect is a controller (has a parent), we don't 
-		# initialize the first parameter (the control target)
-		
-		for my $j (0..$fx_cache->{registry}->[$i]->{count} - 1) {
-		
-			push @vals, $fx_cache->{registry}->[$i]->{params}->[$j]->{default};
-		}
-		logpkg('debug', "copid: $id defaults: @vals");
-		$args{params} = \@vals;
+	# Share the same defaults as append_effect(). Values are in plugin
+	# units; logarithms belong only to GUI slider coordinates.
+	if (not $parent_id and not defined $args{params}) {
+		$args{params} = fx_defaults($args{type});
 	}
 
 	logpkg('debug', "effect args: ",Dumper \%args);
@@ -761,6 +746,8 @@ sub effect_index ($code) {
 
 sub fx_defaults ($code) {
 	my $i = effect_index($code);
+	return [] unless defined $i;
+	# Return a fresh array in plugin units, including valid zero defaults.
 	my $values = [];
 	foreach my $p ( $fx_cache->{registry}->[$i]->{params}->@*)
 	{
