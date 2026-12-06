@@ -203,6 +203,7 @@ sub ecasound_iam ($self, $cmd) {
 		$reply =~ s/\s+$//;
 		if (defined $type and $type eq 'e') {
 			logit($category, 'debug', "ECI error! Command: $cmd. Reply: $reply");
+			::notify("Ecasound error ($cmd): $reply");
 			return;
 		}
 		logit($category, 'debug', "Net-ECI  got: $reply");
@@ -250,7 +251,7 @@ sub configure {
 	}
 	$setup->{changed} = 0 ; # reset for next time
 
-	{ local $quiet = 1; stop_transport() }
+	{ local $quiet = 1; stop_transport() } # display diagnostics later
 
 	my $setup_succeeded = $self->setup();
 
@@ -272,7 +273,7 @@ sub configure {
 		
 		logpkg('debug',"I generated a new setup");
 		
-		{ local $quiet = 1; connect_transport() }
+		{ local $quiet = 1; return unless connect_transport() } # don't display stopped message during reconfigure
 		propagate_latency() if $config->{opts}->{Q} and $jack->{jackd_running};
 		show_status();
 
