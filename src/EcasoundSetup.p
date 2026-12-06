@@ -125,7 +125,10 @@ sub connect_transport {
 	setup_fades();
 	apply_ops();
 	ecasound_iam('cs-connect');
-		#or throw("Failed to connect setup, engine not ready"),return;
+	unless (ecasound_iam('cs-connected')) {
+		throw("Failed to connect chain setup. Engine not ready.");
+		return;
+	}
 	my $status = ecasound_iam("engine-status");
 	if ($status ne 'not started'){
 		throw("Invalid chain setup, cannot connect engine.");
