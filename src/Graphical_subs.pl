@@ -1330,7 +1330,7 @@ sub make_scale {
 		my $frame = ($p{parent}->$*)->Frame;
 		my ($from, $to) = @{$param}{qw(begin end)};
 		my $logarithmic = is_log_scale($i, $p);
-		# Continuous sliders preserve values; integer/toggle hints remain discrete.
+		# Round adjusted values below; integer/toggle hints use whole steps.
 		my $step = ($param->{hint} // '') =~ /integer|toggled/i ? 1 : 0;
 		my $variable = \$FX->{params}->[$p];
 		my $value_display = $frame->Label(
@@ -1352,7 +1352,7 @@ sub make_scale {
 			-variable => $variable,
 			-orient => 'horizontal',
 			-from => $from, -to => $to, -resolution => $step,
-			# Hide Tk's numeric label: it shares precision with the linked value.
+			# Keep slider coordinates precise, especially logarithmic positions.
 			-digits => 17, -showvalue => 0,
 			-width => 12,
 			-length => $p{length} ? $p{length} : 100,
@@ -1365,6 +1365,14 @@ sub make_scale {
 					$last_position = $position;
 					$FX->params->[$p] = exp($position);
 				}
+				# Round in plugin units, after converting logarithmic positions.
+				$FX->params->[$p] = 0 + sprintf('%.3g', $FX->params->[$p])
+					unless $step;
+				# Rounding near an endpoint must stay within the plugin bounds.
+				$FX->params->[$p] = $param->{begin}
+					if $FX->params->[$p] < $param->{begin};
+				$FX->params->[$p] = $param->{end}
+					if $FX->params->[$p] > $param->{end};
 				$value_display->configure(
 					-text => scale_display_value($param, $FX->params->[$p]));
 				::update_ecasound_effect($id, $p, $FX->params->[$p]);
@@ -1391,14 +1399,11 @@ sub make_scale {
 
 }
 
-# Formatting affects only label text, never the effect parameter or slider value.
+# Match the precision used for manual slider adjustments.
 sub scale_display_value ($param, $value) {
 	return '' unless defined $value;
-	return int($value) if ($param->{hint} // '') =~ /integer|toggled/i
-		or $param->{name} =~ /hz|frequency/i;
-	# Keep tiny nonzero values visible instead of displaying a misleading zero.
-	return sprintf('%.3g', $value) if $value != 0 and abs($value) < 0.1;
-	dn($value, 1)
+	return int($value) if ($param->{hint} // '') =~ /integer|toggled/i;
+	sprintf('%.3g', $value)
 }
 
 sub is_log_scale {
