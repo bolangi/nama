@@ -2,7 +2,8 @@ Changes to Audio::Nama
 
 2.000 November 22, 2026
     * configuration dialog on first run
-    * revised GUI for common recording/mixing scenarios
+    * revise GUI for common recording/mixing scenarios
+	* revise GUI sliders for logarithmic scaling
     * common event architecture for GUI and terminal interface
     * works with JACK served by Pipewire or jackd, also ALSA
     * replace calls to external utilities with libjack API calls
