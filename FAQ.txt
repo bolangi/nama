@@ -7,22 +7,24 @@ and freely available applications.
   Audacity was fiddly and couldn't perform realtime effects
   processing; Ardour was new, hard to compile and frequently
   crashed. Ecasound was already mature, just needed a front
-  end.
+  end. I just kept going, as Nama is the only DAW with
+  terminal accessibility.
 
 * Nama is text-based (GUI optional) so can run in a console or
   on headless devices without X or wayland. 
 
 * It permits the efficient workflows programmers are accustomed
-  to. Most functions require only a few keystrokes. 
+  to. Most functions require only a few keystrokes.
 
 * You only need remember the small subset of commands you
   actually use. Anything else you can find using the built-in
   help.
 
-* Users of screen readers and braille displays can record
-  and mix audio without working through a GUI accessibility
-  layer. (Audacity, a likely alternative for many, still has
-  accessibility issues under Linux.)
+* Users of screen readers and braille displays can record,
+  process, edit and mix multitrack audio without working
+  through a GUI accessibility layer. (Audacity, a likely
+  alternative for many, still has accessibility issues under
+  Linux.)
 
 * Nama's Tk-based GUI provides access to common functions,
   with the obligatory waveform display. (The dated -- some
@@ -66,7 +68,8 @@ No, the program was developed from a trivial
 recording/playback script to a full-featured DAW over 20
 years. It's been battle-tested, and with AI help since
 August has reached new level of maturity. I've personally
-reviewed and integrated all AI-generated code.
+reviewed and integrated all AI-generated code, with the
+exception of the C code for libjack API calls.
 
 Q: Is Ecasound a sufficient foundation for a DAW?
 
@@ -78,12 +81,6 @@ the demands of realistic usage scenarios. Paul Davis, the
 primary Ardour developer, considered using Ecasound as an
 audio engine before choosing to create his own. (Source:
 Linux Audio mailing list.)
-
-Q: I want to set fader levels in dB, not percent. Percent
-is so last-year!
-
-Edit namarc, look for volume_control_operator and change
-'ea' to 'eadb'.
 
 Q: Why only one 'send' setting per track? I want to fan out
 a signal to multiple tracks.
@@ -148,8 +145,7 @@ themselves report their latency.
 
 For participation in the JACK latency compensation
 framework, changes to Ecasound would be necessary; it seems
-that a small hack could make it possible. If you need this,
-you're probably already using Ardour.
+that a small hack could make it possible. 
 
 As a matter of interest, there were bugs in Ardour's latency
 compensation that went unnoticed for years.
@@ -168,10 +164,9 @@ with faders and effects controlled using the terminal, GUI or an
 external MIDI control surface.
 
 Use a second Nama instance if you also need intermittent
-recording or playback without interrupting the mixer.
-
-Helpers for associating plugin parameters with MIDI controls are
-a TODO item. 
+recording or playback without interrupting the mixer.  A
+small patch will be needed. Helpers for mapping plugin
+parameters to MIDI controls are another TODO item.
 
 Q: How can I install it?
 
@@ -182,12 +177,11 @@ Q: Can I run Nama on MacOS?
 
 In theory, yes. Ecasound, JACK and Midish (for MIDI) compile
 on MacOS. Carla does, too, and can host AU plugins. Nama is
-implemented in Perl, so portable to MacOS. Not sure how Nama
-would detect plugins. Testing would be up to you. 
+implemented in Perl, so portable to MacOS. 
 
-(Side note: if you groan at the mention of Nama's implementation
-language, it means you haven't experienced the true power and
-elegance of Modern Perl :-) 
+(Side note: if you groan at the mention of Nama's
+implementation language, it means you haven't experienced
+the true power and elegance of Modern Perl :-) 
 
 Q: What are some other great features?
 
@@ -212,9 +206,9 @@ Q: What are some other great features?
 
 * Binding of functions to keys, command shortcuts and a
   notation for executing the same commands over multiple
-  tracks and effects lets you set up and run a recording
-  session with minimal typing. Special keyboard modes
-  allow fine tuning of timeline positions and effect
+  tracks lets you set up and run a recording session, and
+  later apply effects with minimal typing. Special keyboard
+  modes allow fine tuning of timeline positions and effect
   parameters using cursor keys.
 
 * Version control. Git tracks changes in project state,
@@ -232,11 +226,10 @@ Q: What are some other great features?
   required.
 
 * The Nama code base is very small for a DAW, even if we
-  include the external audio engine and MIDI sequencer
-  (which I don't have to maintain.) Compare that with the
-  line counts for C/C++ code and headers in other popular
-  open-source DAW applications (according to ChatGPT when
-  asked in November 2026):
+  include the external audio engine and MIDI sequencer.
+  Compare that with the line counts for C/C++ code and
+  headers in other popular open-source DAW applications
+  (according to ChatGPT when asked in November 2026):
 
 <div style="margin-left: 2em;">
 
