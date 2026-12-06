@@ -15,20 +15,27 @@ step='validating options (generate_options)'
 step='checking hash keys (check_hash_keys)'
 ./check_hash_keys
 
+
 MD=..
 LIBPATH=$MD/lib/Audio/Nama
 LD=$MD/lib
 TD=$MD/t
 SD=$MD/script
+BD=$MD/blib
+TM=$MD/temp
 
 step='checking included files (missing_files_list)'
 ./missing_files_list
 
 step='preparing output directories'
 echo "Cleaning output directories"
-for d in "$LD" "$SD"; do rm -rf "$d"; mkdir -p "$d"; done
-mkdir -p "$TD" "$LIBPATH"
-rm -f "$TD"/*.t
+
+
+for d in "$LD" "$SD" "$BD" "$TM"; do
+    rm -rf "$d"
+done
+
+mkdir -p "$LIBPATH" "$TD" "$SD"
 
 DEBUG=${1:-}
 step='generating modules (preproc)'
