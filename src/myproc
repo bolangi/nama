@@ -35,7 +35,7 @@ for d in "$LD" "$SD" "$BD" "$TM"; do
     rm -rf "$d"
 done
 
-mkdir -p "$LIBPATH" "$TD" "$SD"
+mkdir -p "$LIBPATH" "$TD/data" "$SD"
 
 DEBUG=${1:-}
 step='generating modules (preproc)'
@@ -47,6 +47,8 @@ step='generating modules (preproc)'
 mv $LIBPATH/Nama.pm $LIBPATH/../Nama.pm 
 step='copying JACK XS source'
 cp "$MD/src/JackNative.xs" "$LIBPATH/JackNative.xs"
+cp $MD/src/fake_jack_connect.c $TD/data
+cp $MD/src/fake_effects_cache.json $TD/data
 step='generating tests (preproc)'
 ./preproc $DEBUG -s $MD/src \
          -t $MD/t  \
