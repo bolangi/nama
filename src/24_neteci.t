@@ -17,6 +17,7 @@ sub frame ($body, $type = 's', $level = 256) {
     "$level " . length($body) . ($level == 256 ? " $type" : '')
         . "\r\n$body\r\n\r\n"
 }
+sub ::notify {}
 
 sub peer ($responses, $fragment = 0) {
     socketpair(my $client, my $server, AF_UNIX, SOCK_STREAM, PF_UNSPEC) or die $!;

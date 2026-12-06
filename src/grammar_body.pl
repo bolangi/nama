@@ -549,8 +549,13 @@ bus_version: _bus_version dd {
 	my $n = $item{dd};
 	::nama_cmd("for $::this_bus; version $n");
 }
-mixdown: _mixdown additional_time { $::setup->{extra_run_time} = $item{additional_time}; ::mixdown(); 1}
-mixdown: _mixdown { ::mixdown(); 1}
+
+mixdown: _mixdown additional_time(?) encoding(?) {
+    $::setup->{extra_run_time} = $item{'additional_time(?)'}[0] // 0;
+    $::setup->{encoding} = $item{'encoding(?)'}[0];
+    ::mixdown(); 1
+}
+encoding: 'mp3' | 'ogg' | 'aac' | 'alac' | 'opus' | 'flac'
 mixplay: _mixplay { ::mixplay(); 1}
 mixoff:  _mixoff  { ::mixoff(); 1}
 automix: _automix { ::automix(); 1 }
@@ -1682,7 +1687,10 @@ snip: _snip track_identifier mark_pair(s) {
 	::compose_sequence($track->name, $track, \@pairs);
 }
 separate_clips: _separate_clips { ::separate_clips(); 1 }
-write_clips: _write_clips { ::write_clips(); 1 }
+write_clips: _write_clips encoding(?) {
+    $::setup->{encoding} = $item{'encoding(?)'}[0];
+    ::write_clips(); 1
+}
 join_clips: _join_clips { ::join_clips(); 1 }
 compose_sequence: _compose_sequence ident track_identifier mark_pair(s) {
 	::compose_sequence(@item{qw/ident track_identifier mark_pair(s)/});

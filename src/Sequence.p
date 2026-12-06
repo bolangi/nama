@@ -307,7 +307,8 @@ sub write_clips {
 			return;
 		}
 	}
-	my @formats = split ' ', ($config->{mixdown_encodings} // '');
+
+	my @formats = split ' ', ($setup->{encoding} // $config->{mixdown_encodings} // '');
 	my $encoders = encoding_plan(@formats) or return;
 	my $message = "Render clip tracks: " . join(', ', @names) . "?";
 	$message .= " Encode as: " . join(', ', @formats) . '.' if @formats;

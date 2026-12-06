@@ -62,7 +62,7 @@ sub mixdown_postprocessing {
 	tag_mixdown_commit($tag_name, $newfile, $oldfile) if $config->{use_git};
 
 	my $sha = git_sha(); # possibly undef
-	my $encoding = $config->{mixdown_encodings};
+	my $encoding = $setup->{encoding} // $config->{mixdown_encodings};
 	my $comment;
 	if ($sha or $encoding){
 		$comment .= "tagged " if $sha;
@@ -73,7 +73,11 @@ sub mixdown_postprocessing {
 	}
 	$tn{Mixdown}->add_system_version_comment($version, $comment);
 	::notify($comment);
-	encode_mixdown_file(path(project_dir())->child($oldfile)->absolute, $tag_name);
+	encode_mixdown_file(
+		path(project_dir())->child($oldfile)->absolute,
+		$tag_name,
+		split ' ', ($encoding // ''),
+	);
 }
 sub tag_mixdown_commit {
 	logsub((caller(0))[3]);
