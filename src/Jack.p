@@ -34,7 +34,7 @@ sub start_jack_monitor {
 
 sub poll_jack_monitor {
 	my ($xruns, $size, $rate, $shutdown) = take_events();
-	::notify("JACK: xruns detected (approximately $xruns since the previous check).") if $xruns;
+	#::notify("JACK: xruns detected (approximately $xruns since the previous check).") if $xruns;
 	if ($size) {
 		::notify("JACK buffer size changed to $size frames.")
 			if defined $monitor_buffer_size and $size != $monitor_buffer_size;
