@@ -6,10 +6,8 @@ cd "$(dirname "$0")"
 step='generating modules, tests and documentation (myproc)'
 ./myproc "$@"
 cd ..
-if [ ! -f META.json ] && [ ! -f META.yml ]; then
-    step='generating metadata (mbtiny)'
-    mbtiny regenerate META.json META.yml
-fi
+step='generating metadata (mbtiny)'
+mbtiny regenerate META.json META.yml
 step='configuring (Build.PL)'
 perl ./Build.PL
 step='building (Build)'
