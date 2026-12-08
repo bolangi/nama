@@ -284,9 +284,9 @@ like($output, qr/^monitor_ACTIVATE_failure=1$/m, 'activation failure is reported
 like($output, qr/^monitor_retry=1$/m, 'failed setup closes the client so retry works');
 like($output, qr/^poll_interval=1$/m, 'Nama checks once per second');
 like($output, qr/^poll_initial_notices=0$/m, 'startup settings do not produce change notices');
-like($output, qr/^poll_notices=JACK: xruns detected \(approximately 7 since the previous check\)\.\|JACK buffer size changed to 512 frames\.\|JACK sample rate changed to 44100 Hz\.$/m,
-    'main thread reports approximate xruns and changed settings');
-like($output, qr/^poll_notice_count=3$/m, 'unchanged settings and drained xruns stay quiet');
+like($output, qr/^poll_notices=JACK buffer size changed to 512 frames\.\|JACK sample rate changed to 44100 Hz\.$/m,
+    'main thread reports changed settings without xrun notifications');
+like($output, qr/^poll_notice_count=2$/m, 'unchanged settings and drained xruns stay quiet');
 like($output, qr/^poll_periodsize=512$/m, 'Nama updates its cached JACK buffer size');
 like($output, qr/^poll_shutdown=JACK monitoring client shut down/m, 'Nama reports shutdown');
 like($output, qr/^poll_stopped=1\/1$/m, 'shutdown stops and removes the monitoring timer');
