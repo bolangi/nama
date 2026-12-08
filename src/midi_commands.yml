@@ -166,6 +166,13 @@ tmerge:
   short: ""
   parameters: "<string:source>"
 
+tquant:
+  type: midi
+  what: |
+    do tquant 
+  short: ""
+  parameters: parameters
+
 tquanta:
   type: "midi"
   what: |
