@@ -259,7 +259,7 @@ Select the source track and WAV version, then listen and mark clips:
 
    F1                      - mark clip start, prompt for optional name,
                              then resume playback. F1 also closes a
-							 previous, unfinished clip
+                             previous, unfinished clip
    F2                      - mark clip end without pausing playback
    SPACE                   - start/stop playback (empty command prompt)
 
@@ -277,8 +277,8 @@ Stop playback, then choose one of these commands:
                              sequence named <name>
    separate-clips, spc     - create separate virtual tracks for each clip
    write-clips, wrc        - render the joined/separated clip tracks
-                             to WAV files, with additional encodings from
-                             mixdown_encodings in namarc
+                             to WAV files, with encoding if specified
+                             otherwise mixdown_encodings in namarc
 
 Join-clips and separate-clips turn off the source track. Adjust the track 
 levels and other effects before using write-clips.
