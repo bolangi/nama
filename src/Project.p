@@ -119,8 +119,12 @@ sub initialize_project_data {
 	$text->{command_history} //= [];
 }
 
+
 sub create_project_dirs {
-	map{create_dir($_)} project_dir(), this_wav_dir(), waveform_dir() 
+    create_dir($_) for
+        project_dir(),
+        join_path(project_dir(), '.wav'),
+        waveform_dir();
 }
 sub create_file_stubs {
 		path($file->state_store)->spew_utf8("{}\n") unless -e $file->state_store;

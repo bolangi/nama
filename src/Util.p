@@ -13,6 +13,7 @@ use IO::Async::Timer::Countdown;
 use IO::Async::Loop;
 use ::Globals qw(%tn $text);
 use File::HomeDir;
+use Path::Tiny;
 use ::Log qw(logpkg);
 
 no warnings 'uninitialized';
@@ -203,9 +204,9 @@ sub remove_spaces ($entry) {
 		$entry =~ s/\s+/_/g;													
 		$entry;																 
 }																			   
-sub resolve_path ($path) {
-	$path = expand_tilde($path);
-	$path = File::Spec::Link->resolve_all($path);
+
+sub resolve_path ($filename) {
+    path(expand_tilde($filename))->realpath->stringify
 }
 sub expand_tilde ($path) {
 

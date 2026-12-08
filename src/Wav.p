@@ -5,6 +5,7 @@ use ::Globals qw(%bn $config);
 use ::Util qw(join_path);
 use ::Assign qw(json_out);
 use ::Log qw(logpkg);
+use Path::Tiny;
 use Memoize qw(memoize unmemoize); # called by code in ::Memoize.pm
 use warnings;
 no warnings qw(uninitialized);
@@ -114,7 +115,7 @@ sub get_versions {
 
 sub candidates {
 	my $dir = shift;
-	$dir =  File::Spec::Link->resolve_all( $dir );
+	$dir = path($dir)->realpath->stringify;
 	opendir my $wavdir, $dir or die "cannot open $dir: $!";
 	my @candidates = readdir $wavdir;
 	closedir $wavdir;

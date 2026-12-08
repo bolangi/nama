@@ -13,7 +13,6 @@ use Data::Dumper::Concise;
 use File::Find::Rule;
 use File::Path;
 use File::Spec;
-use File::Spec::Link;
 use File::Temp;
 use Getopt::Long;
 use Git::Repository;
