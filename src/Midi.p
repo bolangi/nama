@@ -114,9 +114,11 @@ sub reconfigure_midi {
 	midish_cmd($cmd);
 }
 sub start_midi_transport {
+	return unless midi_run_ready();
+ 	return if midish_running();
 	my $start_command = $en{midish}->rec_tracks ? 'r' : 'p';
 	midish_cmd($start_command);
-	$setup->{midish_running}++;
+	$setup->{midish_running} = 1;
 }
 sub stop_midi_transport {
 	return unless midish_running();

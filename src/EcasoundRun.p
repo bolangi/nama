@@ -33,7 +33,6 @@ sub start {
 			stop_heartbeat();
 		}
 	}));
-	start_midi_transport() if midi_run_ready();
 
 	# limit engine run time if we are in mixdown or edit mode, 
 	# or if requested by user, set timer to specified time
