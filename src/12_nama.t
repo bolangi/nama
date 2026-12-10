@@ -1572,8 +1572,15 @@ check_setup('Hardware insert via soundcard, prefader  - JACK');
 
 sub gen_alsa { force_alsa(); nama_cmd('gen')}
 sub gen_jack { force_jack(); nama_cmd('gen')}
-sub force_alsa { $config->{opts}->{A} = 1; $config->{opts}->{J} = 0; $jack->{jackd_running} = 0; }
-sub force_jack{ $config->{opts}->{A} = 0; $config->{opts}->{J} = 1; $jack->{jackd_running} = 1; }
+
+sub force_alsa {
+    $config->{opts}->{A} = 1;
+    $config->{opts}->{J} = 0;
+}
+sub force_jack {
+    $config->{opts}->{A} = 0;
+    $config->{opts}->{J} = 1;
+}
 sub setup_content {
 	my @lines = split "\n", shift;
 	my %setup;

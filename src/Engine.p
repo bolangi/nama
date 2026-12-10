@@ -274,7 +274,7 @@ sub configure {
 		logpkg('debug',"I generated a new setup");
 		
 		{ local $quiet = 1; return unless connect_transport() } # don't display stopped message during reconfigure
-		propagate_latency() if $config->{opts}->{Q} and $jack->{jackd_running};
+		propagate_latency() if $config->{opts}->{Q} and jackd_running();
 		show_status();
 
 		if ( ::ChainSetup::really_recording() )

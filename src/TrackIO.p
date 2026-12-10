@@ -130,7 +130,7 @@ sub set_io {
 	# Allow unavailable JACK targets after confirmation.
 	
 	elsif( $type =~ /jack/ ){
-		if (! $jack->{jackd_running}){
+		if (! ::jackd_running()){
 			::throw("JACK server not running!");
 			return unless ::prompt_yn(
 				"Do you want to continue setting a JACK IO target?", "no");
@@ -145,7 +145,7 @@ sub set_io {
 			$id = $port_name;
 			$type = 'jack_manual';
 		}
-		elsif( $type eq 'jack_client' and $jack->{jackd_running}){
+		elsif( $type eq 'jack_client' and ::jackd_running()){
 			my $client_direction = $direction eq 'source' ? 'output' : 'input';
 
 			my $name = $track->name;

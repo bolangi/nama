@@ -396,7 +396,7 @@ sub set_position {
     my $seconds = shift;
     my $coderef = sub{ ecasound_iam("setpos $seconds") };
 
-	$jack->{jackd_running} 
+	::jackd_running() 
 		?  ::stop_do_start( $coderef, $jack->{seek_delay} )
 		:  $coderef->();
 

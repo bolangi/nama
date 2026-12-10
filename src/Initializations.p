@@ -305,7 +305,6 @@ sub initialize_services {
 	if( $config->{opts}->{J}){
 		parse_ports_list(get_data_section("fake_jack_lsp"));
 		parse_port_latency(get_data_section("fake_jack_latency"));
-		$jack->{jackd_running} = 1;
 	}
 
 	# periodically check if JACK is running, and get client/port/latency list
@@ -315,7 +314,7 @@ sub initialize_services {
 	# we will start jack-plumbing only when we need it
 	
 	if(		$config->{use_jack_plumbing} 
-	and $jack->{jackd_running} 
+	and jackd_running() 
 	and process_is_running('jack-plumbing')
 	){
 

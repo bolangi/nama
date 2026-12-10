@@ -48,7 +48,7 @@ sub status_snapshot {
 					 mastering_mode => $mode->mastering,
 					 preview        => $mode->{preview},
 					 doodle			=> $mode->{doodle},
-					 jack_running	=> $jack->{jackd_running},
+					 jack_running	=> jackd_running(),
 					 tracks			=> [],
 					 buses			=> [], );
 	map { push $snapshot{tracks}->@*, $_->snapshot(\@relevant_track_fields) }

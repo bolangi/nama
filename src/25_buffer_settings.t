@@ -14,7 +14,8 @@ open my $fh, '<', $source_file or BAIL_OUT("Cannot read $source_file: $!");
 my $source = do { local $/; <$fh> };
 close $fh;
 
-our ($g, $jack, $config, $editing);
+our ($g, $jack, $config, $editing, $jack_running);
+sub jackd_running { $jack_running }
 sub edit_mode { $editing }
 sub has_vertex { $g->has_vertex($_[0]) }
 
@@ -40,7 +41,8 @@ for my $name (qw(has_jack_io require_realtime_edit buffer_settings)) {
 sub reset_case {
     my (%args) = @_;
     $g = Local::BufferGraph->new(@{ $args{vertices} // [] });
-    $jack = { jackd_running => $args{jack} // 0 };
+	$jack_running = $args{jack} // 0;
+	$jack = {};
     $editing = $args{editing} // 0;
     $config = {
         edit_realtime => $args{edit_realtime} // 0,

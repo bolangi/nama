@@ -582,7 +582,7 @@ sub has_jack_io {
 	# This is sufficient for ecasound to receive JACK
 	# buffer settings. 
 
-    return 0 unless $g and $jack->{jackd_running};
+    return 0 unless $g and ::jackd_running();
 
     my @types = qw(jack_client jack_manual jack_ports_list jack_multi soundcard);
 
@@ -667,7 +667,7 @@ sub write_chains {
 	push @globals, "-f:$format", join(',', 	'-G:jack',
 										$config->{ecasound_jack_client_name},
 										$config->{jack_transport_mode}
-							) if $jack->{jackd_running};
+							) if ::jackd_running();
 
 	push @globals, buffer_settings();
 	my $globals = join " ", @globals;
