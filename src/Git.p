@@ -117,7 +117,7 @@ sub git_commit {
 	push @files, $file->tempo_map if -f $file->tempo_map;
 	no warnings 'uninitialized';
 	$commit_message .= command_buffer_contents();
-	$commit_message //= 'empty message';
+	$commit_message = 'empty message' unless $commit_message =~ /\S/;
 	use utf8;
 	git( add => @files);
 	git( commit => '--quiet', '--message', $commit_message);
