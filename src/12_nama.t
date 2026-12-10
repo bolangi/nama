@@ -155,14 +155,14 @@ my $yaml = q(---
     source_channels: 1
     source_id: 2
     source_type: soundcard
-  ecs_string: -i:jack_multi,system:capture_2
+  ecs_string: -f:f32_le,1,48000 -i:jack_multi,system:capture_2
 -
   class: to_soundcard
   args:
     output_channels: 2
     send_id: 5
     send_type: soundcard
-  ecs_string: -o:jack_multi,system:playback_5,system:playback_6
+  ecs_string: -f:f32_le,2,48000 -o:jack_multi,system:playback_5,system:playback_6
 -
   class: to_jack_port
   args:
@@ -193,14 +193,14 @@ my $yaml = q(---
     output_channels: 2
     send_id: system
     send_type: jack_multi
-  ecs_string: -o:jack_multi,system:playback_1,system:playback_2
+  ecs_string: -f:f32_le,2,48000 -o:jack_multi,system:playback_1,system:playback_2
 -
   class: from_jack_multi
   args:
     source_channels: 2
     source_id: Horgand
     source_type: jack_client
-  ecs_string: -i:jack_multi,Horgand:out_1,Horgand:out_2
+  ecs_string: -f:f32_le,2,48000 -i:jack_multi,Horgand:out_1,Horgand:out_2
 ...);
 
 my @test = yaml_in($yaml)->@*;
@@ -600,14 +600,14 @@ force_jack();
 
 $io = ::IO::from_soundcard->new(track => 'sax'); 
 ok ($io isa '::IO::from_jack_multi', 'sound system ALSA/JACK detection: input');
-is($io->ecs_string, '-i:jack_multi,system:capture_2', 'IO from_soundcard: jack 1');
+is($io->ecs_string, '-f:f32_le,1,48000 -i:jack_multi,system:capture_2', 'IO from_soundcard: jack 1');
 is($io->ecs_extra, '-chcopy:1,2', 'IO from_soundcard: jack 2');
 
 
 $io = ::IO::to_soundcard->new(track => 'sax'); 
 ok ($io isa '::IO::to_jack_multi', 'sound system ALSA/JACK detection: output');
 
-is($io->ecs_string, '-o:jack_multi,system:playback_5', 'IO to_soundcard: jack 1');
+is($io->ecs_string, '-f:f32_le,1,48000 -o:jack_multi,system:playback_5', 'IO to_soundcard: jack 1');
 ok(! $io->ecs_extra, 'IO to_soundcard: jack 2');
 
 $io = ::IO::to_null->new(track => 'sax', device_id => 'alsa,default');
@@ -652,7 +652,7 @@ $expected_setup_lines = <<EXPECTED;
 # audio inputs
 
 -a:1 -i:loop,Main_in
--a:3,R3 -i:jack_multi,system:capture_2
+-a:3,R3 -f:f32_le,1,48000 -i:jack_multi,system:capture_2
 
 # post-input processing
 
@@ -660,7 +660,7 @@ $expected_setup_lines = <<EXPECTED;
 
 # audio outputs
 
--a:1 -o:jack_multi,system:playback_1,system:playback_2
+-a:1 -f:f32_le,2,48000 -o:jack_multi,system:playback_1,system:playback_2
 -a:3 -o:loop,Main_in
 -a:R3 -f:s16_le,1,48000 -o:/tmp/nama-test/test/.wav/sax_1.wav
 
@@ -672,7 +672,7 @@ nama_cmd('3; mon; gen');
 $expected_setup_lines = <<EXPECTED;
 
 -a:1 -i:loop,Main_in
--a:3 -i:jack_multi,system:capture_2
+-a:3 -f:f32_le,1,48000 -i:jack_multi,system:capture_2
 
 # post-input processing
 
@@ -680,7 +680,7 @@ $expected_setup_lines = <<EXPECTED;
 
 # audio outputs
 
--a:1 -o:jack_multi,system:playback_1,system:playback_2
+-a:1 -f:f32_le,2,48000 -o:jack_multi,system:playback_1,system:playback_2
 -a:3 -o:loop,Main_in
 EXPECTED
 
@@ -730,7 +730,7 @@ force_jack(); nama_cmd('gen');
 
 $expected_setup_lines = <<EXPECTED;
 -a:1 -i:loop,Main_in
--a:3 -i:jack_multi,system:capture_2
+-a:3 -f:f32_le,1,48000 -i:jack_multi,system:capture_2
 
 # post-input processing
 
@@ -738,7 +738,7 @@ $expected_setup_lines = <<EXPECTED;
 
 # audio outputs
 
--a:1 -o:jack_multi,system:playback_5,system:playback_6
+-a:1 -f:f32_le,2,48000 -o:jack_multi,system:playback_5,system:playback_6
 -a:3 -o:loop,Main_in
 EXPECTED
 check_setup('JACK send-Main-to-alternate-channel setup' );
@@ -785,12 +785,12 @@ gen_jack();
 
 $expected_setup_lines = <<EXPECTED;
 -a:1 -i:loop,Main_in
--a:3 -i:jack_multi,system:capture_2,system:capture_3
+-a:3 -f:f32_le,2,48000 -i:jack_multi,system:capture_2,system:capture_3
 -a:4 -i:loop,sax_out
 
 # audio outputs
 
--a:1 -o:jack_multi,system:playback_1,system:playback_2
+-a:1 -f:f32_le,2,48000 -o:jack_multi,system:playback_1,system:playback_2
 -a:3 -o:loop,sax_out
 -a:4 -o:loop,Main_in
 EXPECTED
@@ -801,13 +801,13 @@ nama_cmd('add_submix_cooked Vo 5');
 $expected_setup_lines = <<EXPECTED;
 
 -a:1,4 -i:loop,sax_out
--a:3 -i:jack_multi,system:capture_2,system:capture_3
+-a:3 -f:f32_le,2,48000 -i:jack_multi,system:capture_2,system:capture_3
 
 # audio outputs
 
--a:1 -o:jack_multi,system:playback_1,system:playback_2
+-a:1 -f:f32_le,2,48000 -o:jack_multi,system:playback_1,system:playback_2
 -a:3 -o:loop,sax_out
--a:4 -o:jack_multi,system:playback_5,system:playback_6
+-a:4 -f:f32_le,2,48000 -o:jack_multi,system:playback_5,system:playback_6
 EXPECTED
 gen_jack();
 check_setup('Create submix with output at soundcard - JACK');
@@ -1260,7 +1260,7 @@ $expected_setup_lines = <<EXPECTED;
 
 -a:1,5 -i:loop,mic_out
 -a:1,6 -i:loop,guitar_out
--a:3,4 -i:jack_multi,system:capture_1
+-a:3,4 -f:f32_le,1,48000 -i:jack_multi,system:capture_1
 
 # post-input processing
 
@@ -1269,10 +1269,10 @@ $expected_setup_lines = <<EXPECTED;
 
 # audio outputs
 
--a:1 -o:jack_multi,system:playback_1,system:playback_2
+-a:1 -f:f32_le,2,48000 -o:jack_multi,system:playback_1,system:playback_2
 -a:3 -o:loop,mic_out
 -a:4 -o:loop,guitar_out
--a:5,6 -o:jack_multi,system:playback_7,system:playback_8
+-a:5,6 -f:f32_le,2,48000 -o:jack_multi,system:playback_7,system:playback_8
 EXPECTED
 check_setup('Submix, AKA add_submix_cooked - JACK');
 
@@ -1289,8 +1289,8 @@ $expected_setup_lines = <<EXPECTED;
 # audio inputs
 
 -a:1 -i:loop,Main_in
--a:3,5 -i:jack_multi,system:capture_1
--a:4,6 -i:jack_multi,system:capture_2,system:capture_3
+-a:3,5 -f:f32_le,1,48000 -i:jack_multi,system:capture_1
+-a:4,6 -f:f32_le,2,48000 -i:jack_multi,system:capture_2,system:capture_3
 
 # post-input processing
 
@@ -1299,9 +1299,9 @@ $expected_setup_lines = <<EXPECTED;
 
 # audio outputs
 
--a:1 -o:jack_multi,system:playback_1,system:playback_2
+-a:1 -f:f32_le,2,48000 -o:jack_multi,system:playback_1,system:playback_2
 -a:3,4 -o:loop,Main_in
--a:5,6 -o:jack_multi,system:playback_7,system:playback_8
+-a:5,6 -f:f32_le,2,48000 -o:jack_multi,system:playback_7,system:playback_8
 EXPECTED
 
 force_jack();
@@ -1349,8 +1349,8 @@ $expected_setup_lines = <<EXPECTED;
 # audio inputs
 
 -a:1 -i:loop,Main_in
--a:3 -i:jack_multi,system:capture_1
--a:4 -i:jack_multi,jconvolver:out_1,jconvolver:out_2
+-a:3 -f:f32_le,1,48000 -i:jack_multi,system:capture_1
+-a:4 -f:f32_le,2,48000 -i:jack_multi,jconvolver:out_1,jconvolver:out_2
 -a:J3,5 -i:loop,sax_insert_post
 
 # post-input processing
@@ -1359,10 +1359,10 @@ $expected_setup_lines = <<EXPECTED;
 
 # audio outputs
 
--a:1 -o:jack_multi,system:playback_1,system:playback_2
+-a:1 -f:f32_le,2,48000 -o:jack_multi,system:playback_1,system:playback_2
 -a:3 -o:loop,sax_insert_post
 -a:4,5 -o:loop,Main_in
--a:J3 -o:jack_multi,jconvolver:in_1,jconvolver:in_2
+-a:J3 -f:f32_le,2,48000 -o:jack_multi,jconvolver:in_1,jconvolver:in_2
 EXPECTED
 
 check_setup('JACK client as postfader insert');
@@ -1379,16 +1379,16 @@ $expected_setup_lines = <<EXPECTED;
 
 -a:1 -i:loop,Main_in
 -a:3 -i:loop,sax_insert_pre
--a:4 -i:jack_multi,jconvolver:out_1
--a:5,6 -i:jack_multi,system:capture_1
+-a:4 -f:f32_le,1,48000 -i:jack_multi,jconvolver:out_1
+-a:5,6 -f:f32_le,1,48000 -i:jack_multi,system:capture_1
 
 # audio outputs
 
--a:1 -o:jack_multi,system:playback_1,system:playback_2
+-a:1 -f:f32_le,2,48000 -o:jack_multi,system:playback_1,system:playback_2
 -a:3 -o:loop,Main_in
 -a:4,5 -o:loop,sax_insert_pre
 -a:6 -chcopy:1,2
--a:6 -o:jack_multi,jconvolver:in_1
+-a:6 -f:f32_le,1,48000 -o:jack_multi,jconvolver:in_1
 EXPECTED
 check_setup('JACK client as pre-fader insert');
 
@@ -1396,8 +1396,8 @@ load_project(name => "add_insert_via_soundcard-postfader", create => 1);
 nama_cmd("add sax; mon; source 2; add_insert post 5; gen");
 $expected_setup_lines = <<EXPECTED;
 -a:1 -i:loop,Main_in
--a:3 -i:jack_multi,system:capture_2
--a:4 -i:jack_multi,system:capture_7,system:capture_8
+-a:3 -f:f32_le,1,48000 -i:jack_multi,system:capture_2
+-a:4 -f:f32_le,2,48000 -i:jack_multi,system:capture_7,system:capture_8
 -a:J3,5 -i:loop,sax_insert_post
 
 # post-input processing
@@ -1406,10 +1406,10 @@ $expected_setup_lines = <<EXPECTED;
 
 # audio outputs
 
--a:1 -o:jack_multi,system:playback_1,system:playback_2
+-a:1 -f:f32_le,2,48000 -o:jack_multi,system:playback_1,system:playback_2
 -a:3 -o:loop,sax_insert_post
 -a:4,5 -o:loop,Main_in
--a:J3 -o:jack_multi,system:playback_5,system:playback_6
+-a:J3 -f:f32_le,2,48000 -o:jack_multi,system:playback_5,system:playback_6
 
 EXPECTED
 check_setup('Insert via soundcard, postfader - JACK');
@@ -1486,16 +1486,16 @@ $expected_setup_lines = <<EXPECTED;
 
 -a:1 -i:loop,Main_in
 -a:3 -i:loop,sax_insert_pre
--a:4 -i:jack_multi,system:capture_7
--a:5,6 -i:jack_multi,system:capture_2
+-a:4 -f:f32_le,1,48000 -i:jack_multi,system:capture_7
+-a:5,6 -f:f32_le,1,48000 -i:jack_multi,system:capture_2
 
 # audio outputs
 
--a:1 -o:jack_multi,system:playback_1,system:playback_2
+-a:1 -f:f32_le,2,48000 -o:jack_multi,system:playback_1,system:playback_2
 -a:3 -o:loop,Main_in
 -a:4,5 -o:loop,sax_insert_pre
 -a:6 -chcopy:1,2
--a:6 -o:jack_multi,system:playback_5
+-a:6 -f:f32_le,1,48000 -o:jack_multi,system:playback_5
 EXPECTED
 check_setup('Hardware insert via soundcard, prefader  - JACK');
 

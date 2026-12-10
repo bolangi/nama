@@ -457,6 +457,8 @@ sub client ($self) {
 sub device_id ($self) {
 	::IO::jack_multi_route($self->ports)
 }
+
+sub format_template { $config->{devices}->{jack}->{signal_format} }
 }
 
 {
