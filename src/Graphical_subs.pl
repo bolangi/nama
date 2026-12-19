@@ -249,6 +249,9 @@ sub init_gui {
 											-anchor => 'nw');
 
 	$gui->{project_head} = $gui->{main_window}->Label->pack(-fill => 'both');
+	$gui->{bus_filter_frame} = $gui->{main_window}->Frame->pack(-fill => 'x');
+	$gui->{_display_bus} = '';
+	refresh_gui_bus_buttons();
 
 	$gui->{time_frame} = $gui->{main_window}->Frame(
 	#	-borderwidth => 20,
@@ -356,6 +359,63 @@ my @color_items = map { [ 'command' => $_,
 
 
 }
+sub gui_track_visible ($track) {
+	return if $track->hide;
+	my $bus = $gui->{_display_bus} // '';
+	!length($bus) || $track->group eq $bus;
+}
+
+sub gui_waveform_tracks {
+	grep { gui_track_visible($_) && $_->rec_status eq PLAY } ::audio_tracks();
+}
+
+sub refresh_gui_bus_buttons {
+	my $frame = $gui->{bus_filter_frame} or return;
+	my @buses = sort keys %bn;
+	$gui->{_display_bus} = '' unless exists $bn{$gui->{_display_bus} // ''};
+	my $signature = join "\0", @buses;
+	return if defined $gui->{_bus_buttons_signature}
+		&& $gui->{_bus_buttons_signature} eq $signature;
+	$gui->{_bus_buttons_signature} = $signature;
+	$_->destroy for $frame->children;
+	my $index = 0;
+	for my $bus ('', @buses) {
+		$frame->Radiobutton(
+			-text => length($bus) ? $bus : 'ALL',
+			-value => $bus,
+			-variable => \$gui->{_display_bus},
+			-command => sub { $ui->refresh },
+		)->grid(-row => int($index / 6), -column => $index % 6, -sticky => 'w');
+		$index++;
+	}
+}
+
+sub refresh_gui_track_visibility {
+	refresh_gui_bus_buttons();
+	my @numbers = sort { $a <=> $b } keys $gui->{tracks}->%*;
+	my @visible = grep { $ti{$_} && gui_track_visible($ti{$_}) } @numbers;
+	my $signature = join ':', join(',', @numbers), join(',', @visible);
+	return if defined $gui->{_track_visibility_signature}
+		&& $gui->{_track_visibility_signature} eq $signature;
+	$gui->{_track_visibility_signature} = $signature;
+	# Retain controls and effect parameters while removing their layout.
+	for my $n (@numbers) {
+		$_->gridForget for $gui->{tracks}->{$n}->{row_widgets}->@*;
+		$gui->{tracks}->{$n}->{effects}->$*->packForget;
+	}
+	my $row = 1;
+	for my $n (@visible) {
+		my @widgets = $gui->{tracks}->{$n}->{row_widgets}->@*;
+		for my $column (0 .. $#widgets) {
+			$widgets[$column]->grid(-row => $row, -column => $column);
+		}
+		$row++;
+		$gui->{tracks}->{$n}->{effects}->$*->pack(-fill => 'both');
+	}
+	close_effect_dialog() if $gui->{effect_picker}
+		&& !grep { $_ == $gui->{effect_picker}->{track_number} } @visible;
+}
+
 sub configure_waveform_window {
 	my ($width, $height) = @_;
 	return unless $config->{display_waveform} && $gui->{waveform_canvas};
@@ -893,6 +953,10 @@ sub track_gui {
 	my @add_effect = (effect_button($n));
 
 	$number->grid($name, $version, $rw, $ch_r, $ch_m, $vol, $mute, $unity, $pan, $center, @add_effect);
+	$gui->{tracks}->{$n}->{row_widgets} = [
+		$number, $name, $version, $rw, $ch_r, $ch_m, $vol, $mute,
+		$unity, $pan, $center, @add_effect,
+	];
 
 	$gui->{tracks_remove}->{$n} = [
 		grep{ $_ } (
@@ -913,6 +977,8 @@ sub track_gui {
 	];
 
 	$ui->refresh_track($n);
+	delete $gui->{_track_visibility_signature};
+	refresh_gui_track_visibility();
 
 }
 
@@ -926,6 +992,7 @@ sub remove_track_gui {
  	map {$_->destroy  } $gui->{tracks_remove}->{$n}->@*;
 	delete $gui->{tracks_remove}->{$n};
 	delete $gui->{tracks}->{$n};
+	refresh_gui_track_visibility();
 }
 
 sub paint_mute_buttons {
@@ -1092,13 +1159,13 @@ sub manifest { $gui->{effects_window}->deiconify() }
 
 sub destroy_widgets {
 	close_effect_dialog();
-
-	map{ $_->destroy } map{ $_->children } $gui->{fx_frame};
-	#my @children = $gui->{group_frame}->children;
-	#map{ $_->destroy  } @children[1..$#children];
-	my @children = $gui->{track_frame}->children;
-	# leave field labels (first row)
-	map{ $_->destroy  } @children[11..$#children]; # fragile
+	for my $n (keys $gui->{tracks}->%*) {
+		$_->destroy for $gui->{tracks_remove}->{$n}->@*;
+	}
+	$gui->{tracks} = {};
+	$gui->{tracks_remove} = {};
+	$gui->{_display_bus} = '';
+	delete $gui->{_track_visibility_signature};
 	$gui->{marks}->%* and map{ $_->destroy } values $gui->{marks}->%*;
 	$gui->{marks} = {};
 }

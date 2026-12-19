@@ -192,6 +192,9 @@ $gui->{_track_name}
 $gui->{_chr}
 $gui->{_chm}
 $gui->{_save_id}
+$gui->{_display_bus}                     # empty string selects all buses
+$gui->{_bus_buttons_signature}
+$gui->{_track_visibility_signature}
 
 # GUI objects
 $gui->{main_window}						# main window - control panel
@@ -207,6 +210,7 @@ $gui->{group_frame}
 $gui->{time_frame}
 $gui->{clock_frame}
 $gui->{track_frame}
+$gui->{bus_filter_frame}
 $gui->{fx_frame}
 $gui->{iam_frame}
 $gui->{perl_frame}

@@ -1,5 +1,5 @@
 package ::Waveform;
-use ::Globals qw($config $gui $ui %ti);
+use ::Globals qw($config $gui $ui);
 [% qx(cat ./perl_version) %]
 use File::Spec ();
 use Image::Size qw(imgsize);
@@ -100,7 +100,8 @@ sub display ($self) {
 	my $name_x = $width - 150;
 	my $name_y = $config->{waveform_height} * $self->y_offset_multiplier  + 20;
 	$gui->{waveform_canvas}->createText( $name_x, $name_y, -font =>
-'lucidasanstypewriter-bold-14', -text => uc($self->track->name) . ' - '.$self->track->current_wav);
+'lucidasanstypewriter-bold-14', -text => uc($self->track->name) . ' - '.$self->track->current_wav,
+		-tags => 'waveform');
 }
 sub width ($self) {
 	my $waveform = $self->get_waveform or return;
@@ -117,8 +118,9 @@ sub pixels_per_second  {
 }
 sub y_offset_multiplier ($self) {
 	my $before_me = 0;
-	for (2 .. $self->track->n - 1){
-		$before_me++ if $ti{$_} and $ti{$_}->candidate_play;
+	for (::gui_waveform_tracks()) {
+		last if $_->n == $self->track->n;
+		$before_me++;
 	}
 	$before_me
 }

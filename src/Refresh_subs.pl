@@ -1,8 +1,8 @@
 ## refresh functions
 
 sub refresh_waveform_window {
-	$gui->{waveform_canvas}->delete('waveform',$_->name) for all_tracks();
- 	my @playable = grep{ $_->play} user_tracks();
+	$gui->{waveform_canvas}->delete('waveform');
+	my @playable = gui_waveform_tracks();
 	map{ $_->waveform->display() } @playable;
 	configure_waveform_window();
 	generate_timeline(
@@ -129,6 +129,7 @@ sub refresh_track {
 
 sub refresh {  
 	::remove_riff_header_stubs();
+	refresh_gui_track_visibility();
 	map{ $ui->refresh_track($_) } map{$_->n}  ::audio_tracks();
 	refresh_waveform_window() if $gui->{waveform_canvas};
 }
