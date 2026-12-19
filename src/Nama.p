@@ -155,7 +155,19 @@ use ::TrackUtils ();
 
 use ::Tempo ();
 
-sub main { 
+my $fatal_shutdown;
+sub main {
+	try { run_application() }
+	catch {
+		$fatal_shutdown = 1;
+		my $error = "$_"; # Preserve the original exception if display fails.
+		try { display_fatal_error($error) }
+		catch { print STDERR $error };
+		cleanup_exit();
+	};
+}
+
+sub run_application {
 	bootstrap_environment() ;
 	load_project(name => shift @ARGV,
 				 create => delete $config->{opts}->{c}); 
@@ -225,7 +237,7 @@ sub cleanup_exit {
 	$SIG{INT} = sub { CORE::exit(130) };
 
 	remove_riff_header_stubs();
-	trigger_rec_cleanup_hooks();
+	trigger_rec_cleanup_hooks() unless $fatal_shutdown;
 	# for each process: 
 	# - SIGINT (1st time)
 	# - allow time to close down

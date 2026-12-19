@@ -134,6 +134,18 @@ sub install_entry_item {
 	position_entry_widget();
 }
 
+sub display_fatal_error ($error) {
+	die $error unless $term and $rootwin;
+	# Startup may fail before the UI loop has attached and laid out the widgets.
+	$vbox->set_window($rootwin) unless $vbox->window;
+	$rootwin->flush;
+	install_entry_item();
+	# Shutdown cannot wait for the normal deferred output callback.
+	set_output_sink(sub ($message) { add_scroller_item($message) });
+	notify($error);
+	$rootwin->flush; # Render now; cleanup_exit already flushes the terminal.
+}
+
 sub position_entry_widget {
 	return unless $entry_widget_present;
 
@@ -781,20 +793,18 @@ sub throw (@text) {
 sub pager {
 	logsub((caller(0))[3]);
 	my $output = join q(), map { defined $_ ? $_ : q() } @_;
-	return if $ui isa '::Graphical'; # GUI output stays in the Tickit scroller.
 	return unless length $output;
 	# Retain every result in the scroller, including output viewed in less.
 	notify($output);
+	return if $ui isa '::Graphical'; # GUI output stays in the Tickit scroller.
 	return unless $text->{term};
 
 	my $width = $text->{term}->cols;
 	my $lines = 0;
-
 	# Count terminal rows, including wrapped and empty lines. Subtract one
 	# before division so an exact-width line does not count an extra row.
 	$lines += int(((length($_) || 1) - 1) / ($width || 1)) + 1
 		for split /\n/, $output, -1;
-
 	# Use the external pager only when output exceeds one screen.
 	return if $lines <= $text->{term}->lines - 1;
 
