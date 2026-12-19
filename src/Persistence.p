@@ -239,6 +239,12 @@ sub restore_state_from_file {
 	map
 	{ my %args = %$_;
 		my $class = delete $args{class};
+	if (not defined $fx_cache->{full_label_to_index}->{$args{type}}
+		and not $args{parent} and not @{ $args{owns} // [] }) 
+		{
+		notify("$args{id}: replacing missing plugin $args{type} with ea:100.");
+		@args{qw(type params display params_log)} = ('ea', [100], undef, undef);
+		}
 		my $FX = $class->new(%args, restore => 1);
 	} @effects_data;
 	
