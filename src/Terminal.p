@@ -781,6 +781,7 @@ sub throw (@text) {
 sub pager {
 	logsub((caller(0))[3]);
 	my $output = join q(), map { defined $_ ? $_ : q() } @_;
+	return if $ui isa '::Graphical'; # GUI output stays in the Tickit scroller.
 	return unless length $output;
 	# Retain every result in the scroller, including output viewed in less.
 	notify($output);
@@ -788,8 +789,13 @@ sub pager {
 
 	my $width = $text->{term}->cols;
 	my $lines = 0;
+
+	# Count terminal rows, including wrapped and empty lines. Subtract one
+	# before division so an exact-width line does not count an extra row.
 	$lines += int(((length($_) || 1) - 1) / ($width || 1)) + 1
 		for split /\n/, $output, -1;
+
+	# Use the external pager only when output exceeds one screen.
 	return if $lines <= $text->{term}->lines - 1;
 
 	my ($fh, $filename) = tempfile(UNLINK => 1);
