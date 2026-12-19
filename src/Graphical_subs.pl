@@ -247,6 +247,7 @@ sub init_gui {
 	$gui->{fx_frame} = $gui->{fx_canvas}->Frame;
 	my $id = $gui->{fx_canvas}->createWindow(30,30, -window => $gui->{fx_frame},
 											-anchor => 'nw');
+	$gui->{fx_frame}->bind('<Configure>' => \&configure_effects_window);
 
 	$gui->{project_head} = $gui->{main_window}->Label->pack(-fill => 'both');
 
@@ -422,6 +423,7 @@ sub refresh_gui_track_visibility {
 		$row++;
 		$gui->{tracks}->{$n}->{effects}->$*->pack(-fill => 'both');
 	}
+	configure_effects_window();
 	close_effect_dialog() if $gui->{effect_picker}
 		&& !grep { $_ == $gui->{effect_picker}->{track_number} } @visible;
 }
@@ -439,8 +441,13 @@ sub configure_waveform_window {
 
 }
 sub configure_effects_window {
-	$gui->{fx_canvas}->configure(
-		scrollregion =>[2,2,10000,10000],
+	my $canvas = $gui->{fx_canvas} or return;
+	my @bounds;
+	if ($gui->{fx_frame} and $gui->{fx_frame}->packSlaves) {
+		@bounds = $canvas->bbox('all');
+	}
+	$canvas->configure(
+		-scrollregion => [0, 0, $bounds[2] // 0, $bounds[3] // 0],
 		-width => 1200,
 		-height => 700,	
 		);
@@ -768,8 +775,7 @@ sub track_gui {
 	logsub((caller(0))[3]);
 	my $ui = shift;
 	my $n = shift;
-	::notify("track_gui already generated"), return
-		if defined $gui->{tracks}->{$n} ;
+	return if defined $gui->{tracks}->{$n};
 	return if $ti{$n}->hide;
 	
 	logpkg('debug', "found index: $n");
@@ -986,10 +992,24 @@ sub track_gui {
 		)
 	];
 
+	restore_track_effects_gui($n);
 	$ui->refresh_track($n);
 	delete $gui->{_track_visibility_signature};
 	refresh_gui_track_visibility();
 
+}
+
+sub restore_track_effects_gui ($n) {
+	my $track = $ti{$n};
+	# Volume and pan already have controls in the track window.
+	my %special = map { $_ => 1 }
+		grep { defined } ($track->vol_id, $track->pan_id, $track->latency_op);
+	for my $id (($track->ops // [])->@*) {
+		next if $special{$id} or $gui->{fx}->{$id};
+		my $FX = fxn($id) or next;
+		$ui->add_effect_gui({ chain => $n, type => $FX->type,
+			id => $id, parent => $FX->parent_id, self => $FX });
+	}
 }
 
 sub remove_track_gui {
