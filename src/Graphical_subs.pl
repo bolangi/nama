@@ -241,12 +241,12 @@ sub init_gui {
 	}
 
 
-	$gui->{fx_canvas} = $gui->{effects_window}->Scrolled('Canvas')->pack;
+	$gui->{fx_canvas} = $gui->{effects_window}->Scrolled('Canvas')->pack( -fill => 'both', -expand => 1, -anchor => 'nw');
 	configure_effects_window();
 
 	$gui->{fx_frame} = $gui->{fx_canvas}->Frame;
-	my $id = $gui->{fx_canvas}->createWindow(30,30, -window => $gui->{fx_frame},
-											-anchor => 'nw');
+
+	my $id = $gui->{fx_canvas}->createWindow(30, 30, -window => $gui->{fx_frame}, -anchor => 'nw');
 	$gui->{fx_frame}->bind('<Configure>' => \&configure_effects_window);
 
 	$gui->{project_head} = $gui->{main_window}->Label->pack(-fill => 'both');
