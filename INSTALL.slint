@@ -16,7 +16,39 @@ Update Slint:
 
 Install the audio tools, Perl build tools, and available Perl dependencies:
 
-    sudo slapt-get --install perl gcc gcc-g++ make libtool pkg-config libtermkey unibilium cpanminus perl-Module-Build-Tiny ecasound ladspa_sdk lilv git curl ffmpeg midish klick perl-Data-Dumper-Concise perl-File-Find-Rule perl-File-HomeDir perl-Image-Size perl-JSON-XS perl-List-MoreUtils perl-Parse-RecDescent perl-Role-Tiny perl-Text-Diff perl-Try-Tiny perl-YAML-Tiny swh-plugins tap_plugins jack1
+    sudo slapt-get --install \
+        perl \
+        gcc \
+        gcc-g++ \
+        make \
+        libtool \
+        pkg-config \
+        libtermkey \
+        unibilium \
+        cpanminus \
+        perl-Module-Build-Tiny \
+        ecasound \
+        ladspa_sdk \
+        lilv \
+        git \
+        curl \
+        ffmpeg \
+        midish \
+        klick \
+        perl-Data-Dumper-Concise \
+        perl-File-Find-Rule \
+        perl-File-HomeDir \
+        perl-Image-Size \
+        perl-JSON-XS \
+        perl-List-MoreUtils \
+        perl-Parse-RecDescent \
+        perl-Role-Tiny \
+        perl-Text-Diff \
+        perl-Try-Tiny \
+        perl-YAML-Tiny \
+        swh-plugins \
+        tap_plugins \
+        jack1
 
 Tickit 0.77 needs libtickit 0.4.6 or later. Its CPAN installer can build a
 private copy through Alien::libtickit using the build tools installed above.
@@ -31,7 +63,15 @@ entirely separate from system-managed modules.
 
 2.1 System-wide installation
 
-    sudo cpanm 'Module::Build::Tiny~0.052' 'Tickit~0.77' 'Object::Pad~0.808' Tickit::Async Tickit::Widgets Tickit::Widget::Scroller File::Copy::Link Audio::Nama
+    sudo cpanm \
+        'Module::Build::Tiny~0.052' \
+        'Tickit~0.77' \
+        'Object::Pad~0.808' \
+        Tickit::Async \
+        Tickit::Widgets \
+        Tickit::Widget::Scroller \
+        File::Copy::Link \
+        Audio::Nama
 
 2.2 Home directory installation under $HOME/perl5
 
@@ -42,7 +82,15 @@ Set up local::lib:
 
 Then install Nama and its dependencies:
 
-    cpanm 'Module::Build::Tiny~0.052' 'Tickit~0.77' 'Object::Pad~0.808' Tickit::Async Tickit::Widgets Tickit::Widget::Scroller File::Copy::Link Audio::Nama
+    cpanm \
+        'Module::Build::Tiny~0.052' \
+        'Tickit~0.77' \
+        'Object::Pad~0.808' \
+        Tickit::Async \
+        Tickit::Widgets \
+        Tickit::Widget::Scroller \
+        File::Copy::Link \
+        Audio::Nama
 
 For Bash, arrange to load this environment in future terminals:
 
@@ -60,7 +108,12 @@ You can now run Nama from the command line:
 Install this to have a simple GUI with a waveform display for easy access
 to common functions. The terminal continues to be available.
 
-    sudo slapt-get --install perl-tk ruby gcc make libsndfile
+    sudo slapt-get --install \
+        perl-tk \
+        ruby \
+        gcc \
+        make \
+        libsndfile
     sudo gem install waveform oily_png
 
     nama -g

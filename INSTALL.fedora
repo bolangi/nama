@@ -14,7 +14,48 @@ Update Fedora:
 
 Install the audio tools, Perl build tools, and available Perl dependencies:
 
-    sudo dnf install perl perl-devel perl-App-cpanminus perl-ExtUtils-MakeMaker perl-Module-Build perl-Module-Build-Tiny gcc make libtool pkgconf-pkg-config libtickit-devel libtermkey-devel unibilium-devel ladspa lilv git curl ffmpeg-free perl-Data-Dumper-Concise perl-Data-Section-Simple perl-File-Find-Rule perl-File-HomeDir perl-Git-Repository perl-Graph perl-Image-Size perl-IO-Async perl-JSON-XS perl-List-MoreUtils perl-Object-Pad perl-Parse-RecDescent perl-Path-Tiny perl-Role-Tiny perl-SUPER perl-Text-Diff perl-Text-Format perl-Try-Tiny perl-YAML-Tiny ladspa-fil-plugins ladspa-swh-plugins ladspa-tap-plugins jack-audio-connection-kit-devel
+    sudo dnf install \
+        perl \
+        perl-devel \
+        perl-App-cpanminus \
+        perl-ExtUtils-MakeMaker \
+        perl-Module-Build \
+        perl-Module-Build-Tiny \
+        gcc \
+        make \
+        libtool \
+        pkgconf-pkg-config \
+        libtickit-devel \
+        libtermkey-devel \
+        unibilium-devel \
+        ladspa \
+        lilv \
+        git \
+        curl \
+        ffmpeg-free \
+        perl-Data-Dumper-Concise \
+        perl-Data-Section-Simple \
+        perl-File-Find-Rule \
+        perl-File-HomeDir \
+        perl-Git-Repository \
+        perl-Graph \
+        perl-Image-Size \
+        perl-IO-Async \
+        perl-JSON-XS \
+        perl-List-MoreUtils \
+        perl-Object-Pad \
+        perl-Parse-RecDescent \
+        perl-Path-Tiny \
+        perl-Role-Tiny \
+        perl-SUPER \
+        perl-Text-Diff \
+        perl-Text-Format \
+        perl-Try-Tiny \
+        perl-YAML-Tiny \
+        ladspa-fil-plugins \
+        ladspa-swh-plugins \
+        ladspa-tap-plugins \
+        jack-audio-connection-kit-devel
 
 2. Install Ecasound and Midish
 ------------------------------
@@ -23,11 +64,17 @@ Install Ecasound, its C interface library, and Midish:
 
 For Fedora 43:
 
-    sudo dnf install https://download.copr.fedorainfracloud.org/results/ycollet/audinux/fedora-43-x86_64/09692330-ecasound/ecasound-2.9.3-1.fc43.x86_64.rpm https://download.copr.fedorainfracloud.org/results/ycollet/audinux/fedora-43-x86_64/09692330-ecasound/libecasoundc-2.9.3-1.fc43.x86_64.rpm https://download.copr.fedorainfracloud.org/results/ycollet/audinux/fedora-43-x86_64/10081788-midish/midish-1.4.1-1.fc43.x86_64.rpm
+    sudo dnf install \
+        https://download.copr.fedorainfracloud.org/results/ycollet/audinux/fedora-43-x86_64/09692330-ecasound/ecasound-2.9.3-1.fc43.x86_64.rpm \
+        https://download.copr.fedorainfracloud.org/results/ycollet/audinux/fedora-43-x86_64/09692330-ecasound/libecasoundc-2.9.3-1.fc43.x86_64.rpm \
+        https://download.copr.fedorainfracloud.org/results/ycollet/audinux/fedora-43-x86_64/10081788-midish/midish-1.4.1-1.fc43.x86_64.rpm
 
 For Fedora 44:
 
-    sudo dnf install https://copr-be.cloud.fedoraproject.org/results/ycollet/audinux/fedora-44-x86_64/10211402-ecasound/ecasound-2.9.3-1.fc44.x86_64.rpm https://copr-be.cloud.fedoraproject.org/results/ycollet/audinux/fedora-44-x86_64/10211402-ecasound/libecasoundc-2.9.3-1.fc44.x86_64.rpm https://copr-be.cloud.fedoraproject.org/results/ycollet/audinux/fedora-44-x86_64/10217269-midish/midish-1.4.1-1.fc44.x86_64.rpm
+    sudo dnf install \
+        https://copr-be.cloud.fedoraproject.org/results/ycollet/audinux/fedora-44-x86_64/10211402-ecasound/ecasound-2.9.3-1.fc44.x86_64.rpm \
+        https://copr-be.cloud.fedoraproject.org/results/ycollet/audinux/fedora-44-x86_64/10211402-ecasound/libecasoundc-2.9.3-1.fc44.x86_64.rpm \
+        https://copr-be.cloud.fedoraproject.org/results/ycollet/audinux/fedora-44-x86_64/10217269-midish/midish-1.4.1-1.fc44.x86_64.rpm
 
 3. Install Nama
 ---------------
@@ -39,7 +86,15 @@ entirely separate from system-managed modules.
 
 3.1 System-wide installation
 
-    sudo cpanm 'Module::Build::Tiny~0.052' 'Tickit~0.77' 'Object::Pad~0.808' Tickit::Async Tickit::Widgets Tickit::Widget::Scroller File::Copy::Link Audio::Nama
+    sudo cpanm \
+        'Module::Build::Tiny~0.052' \
+        'Tickit~0.77' \
+        'Object::Pad~0.808' \
+        Tickit::Async \
+        Tickit::Widgets \
+        Tickit::Widget::Scroller \
+        File::Copy::Link \
+        Audio::Nama
 
 3.2 Home directory installation under $HOME/perl5
 
@@ -47,7 +102,15 @@ Set up local::lib:
 
     cpanm --local-lib ~/perl5 local::lib
     eval "$(perl -I"$HOME/perl5/lib/perl5" -Mlocal::lib)"
-    cpanm 'Module::Build::Tiny~0.052' 'Tickit~0.77' 'Object::Pad~0.808' Tickit::Async Tickit::Widgets Tickit::Widget::Scroller File::Copy::Link Audio::Nama
+    cpanm \
+        'Module::Build::Tiny~0.052' \
+        'Tickit~0.77' \
+        'Object::Pad~0.808' \
+        Tickit::Async \
+        Tickit::Widgets \
+        Tickit::Widget::Scroller \
+        File::Copy::Link \
+        Audio::Nama
 
 For Bash, arrange to load this environment in future terminals:
 
@@ -69,7 +132,14 @@ refer to timeline positions using bar/beat/tick notation.
 
 You'll need to compile klick from source:
 
-    sudo dnf install gcc-c++ scons boost-devel jack-audio-connection-kit-devel libsamplerate-devel libsndfile-devel liblo-devel
+    sudo dnf install \
+        gcc-c++ \
+        scons \
+        boost-devel \
+        jack-audio-connection-kit-devel \
+        libsamplerate-devel \
+        libsndfile-devel \
+        liblo-devel
     mkdir -p ~/build
     cd ~/build
     git clone --depth 1 --branch 0.14.2 https://github.com/Allfifthstuning/klick.git klick-0.14.2
@@ -84,7 +154,15 @@ This installs klick under /usr/local.
 Install this to have a simple GUI with a waveform display for easy access
 to common functions. The terminal continues to be available.
 
-    sudo dnf install perl-Tk ruby rubygems ruby-devel gcc make libsndfile-devel redhat-rpm-config
+    sudo dnf install \
+        perl-Tk \
+        ruby \
+        rubygems \
+        ruby-devel \
+        gcc \
+        make \
+        libsndfile-devel \
+        redhat-rpm-config
     sudo gem install waveform oily_png
 
     nama -g
