@@ -71,6 +71,10 @@ sub initialize_terminal {
 	# The Entry window may be hidden while browsing scrollback. Catch text
 	# before Tickit dispatches it to windows, then restore Entry and insert it.
 	$term->bind_event(key => Tickit::BIND_FIRST(), sub ($, $, $key, @) {
+		if ($key->type eq 'key' and $key->str eq 'C-z') {
+			suspend();
+			return 1;
+		}
 		resume_entry_from_scrollback($key);
 	});
 	my $lines = $term->lines;
