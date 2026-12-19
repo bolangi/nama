@@ -249,11 +249,10 @@ sub init_gui {
 											-anchor => 'nw');
 
 	$gui->{project_head} = $gui->{main_window}->Label->pack(-fill => 'both');
-	$gui->{bus_filter_frame} = $gui->{main_window}->Frame->pack(-fill => 'x');
-	$gui->{_display_bus} = '';
-	refresh_gui_bus_buttons();
 
-	$gui->{time_frame} = $gui->{main_window}->Frame(
+	my $transport_area = $gui->{main_window}->Frame->pack(-side => 'bottom', -fill => 'x');
+	my $transport_controls = $transport_area->Frame->pack(-side => 'left', -anchor => 'n');
+	$gui->{time_frame} = $transport_controls->Frame(
 	#	-borderwidth => 20,
 	#	-relief => 'groove',
 	)->pack(
@@ -266,7 +265,11 @@ sub init_gui {
 	$gui->{seek_frame} = $gui->{time_frame}->Frame->pack(
 		-side => 'bottom', 
 		-fill => 'both');
-	$gui->{transport_frame} = $gui->{main_window}->Frame->pack(-side => 'bottom', -fill => 'both');
+	$gui->{transport_frame} = $transport_controls->Frame->pack(-side => 'bottom', -fill => 'x');
+	$gui->{bus_filter_frame} = $transport_area->Frame->pack(
+		-side => 'right', -anchor => 'n', -fill => 'x', -expand => 1, -padx => 12);
+	$gui->{_display_bus} = '';
+	refresh_gui_bus_buttons();
 	# $oid_frame = $gui->{main_window}->Frame->pack(-side => 'bottom', -fill => 'both');
 	$gui->{clock_frame} = $gui->{main_window}->Frame->pack(-side => 'bottom', -fill => 'both');
 	#$gui->{group_frame} = $gui->{main_window}->Frame->pack(-side => 'bottom', -fill => 'both');
@@ -285,6 +288,11 @@ sub init_gui {
 	$gui->{perl_frame} = $gui->{main_window}->Frame->pack(-side => 'bottom', -fill => 'both');
 	$gui->{iam_frame} = $gui->{main_window}->Frame->pack(-side => 'bottom', -fill => 'both');
 	$gui->{load_frame} = $gui->{main_window}->Frame->pack(-side => 'bottom', -fill => 'both');
+	# Keep project controls at the top; spare height belongs to the track canvas.
+	$gui->{load_frame}->packConfigure(-side => 'top', -after => $gui->{project_head}, -fill => 'x');
+	$gui->{add_frame}->packConfigure(-side => 'top', -after => $gui->{load_frame}, -fill => 'x');
+	$gui->{track_canvas}->packConfigure(
+		-side => 'top', -after => $gui->{add_frame}, -fill => 'both', -expand => 1);
 #	my $blank = $gui->{main_window}->Label->pack(-side => 'left');
 
 
@@ -371,11 +379,13 @@ sub gui_waveform_tracks {
 
 sub refresh_gui_bus_buttons {
 	my $frame = $gui->{bus_filter_frame} or return;
-	my @buses = sort keys %bn;
-	$gui->{_display_bus} = '' unless exists $bn{$gui->{_display_bus} // ''};
+	my %system_bus = map { $_ => 1 }
+		qw(Mastering Insert Cooked Temp Null Midi Aux);
+	my @buses = ('Main', sort grep { $_ ne 'Main' and not $system_bus{$_} } keys %bn);
+	$gui->{_display_bus} = '' unless grep { $_ eq ($gui->{_display_bus} // '') } @buses;
 	my $signature = join "\0", @buses;
-	return if defined $gui->{_bus_buttons_signature}
-		&& $gui->{_bus_buttons_signature} eq $signature;
+	return if (defined $gui->{_bus_buttons_signature}
+		and $gui->{_bus_buttons_signature} eq $signature);
 	$gui->{_bus_buttons_signature} = $signature;
 	$_->destroy for $frame->children;
 	my $index = 0;
