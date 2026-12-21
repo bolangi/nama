@@ -1,113 +1,18 @@
 {
-  "name": "Audio-Nama",
-  "prereqs": {
-    "configure": {
-      "requires": {
-        "Module::Build::Tiny": "0.052"
-      }
-    }
-  },
-  "no_index": {
-	  "package": [
-		  "Tickit::Widget::Entry",
-		  "Audio::Nama::AnalyseLV2",
-		  "Audio::Nama::Assign",
-		  "Audio::Nama::BoostTrack",
-		  "Audio::Nama::Bus",
-		  "Audio::Nama::BusUtil",
-		  "Audio::Nama::CacheRecTrack",
-		  "Audio::Nama::Clip",
-		  "Audio::Nama::ClipMark",
-		  "Audio::Nama::Config",
-		  "Audio::Nama::EarTrack",
-		  "Audio::Nama::EcasoundCleanup",
-		  "Audio::Nama::EcasoundRun",
-		  "Audio::Nama::EcasoundSetup",
-		  "Audio::Nama::Edit",
-		  "Audio::Nama::EditTrack",
-		  "Audio::Nama::Effect",
-		  "Audio::Nama::EffectCha",
-		  "Audio::Nama::EffectNickname",
-		  "Audio::Nama::Eng",
-		  "Audio::Nama::Fade",
-		  "Audio::Nama::FadeEnvelope",
-		  "Audio::Nama::File",
-		  "Audio::Nama::Graph",
-		  "Audio::Nama::Graphical",
-		  "Audio::Nama::HereMark",
-		  "Audio::Nama::IO",
-		  "Audio::Nama::IO::any",
-		  "Audio::Nama::IO::from_alsa_soundcard_device",
-		  "Audio::Nama::IO::from_bus",
-		  "Audio::Nama::IO::from_jack_client",
-		  "Audio::Nama::IO::from_jack_multi",
-		  "Audio::Nama::IO::from_jack_port",
-		  "Audio::Nama::IO::from_loop",
-		  "Audio::Nama::IO::from_null",
-		  "Audio::Nama::IO::from_rtnull",
-		  "Audio::Nama::IO::from_soundcard",
-		  "Audio::Nama::IO::from_wav",
-		  "Audio::Nama::IO::to_alsa_soundcard_device",
-		  "Audio::Nama::IO::to_jack_client",
-		  "Audio::Nama::IO::to_jack_multi",
-		  "Audio::Nama::IO::to_jack_port",
-		  "Audio::Nama::IO::to_loop",
-		  "Audio::Nama::IO::to_null",
-		  "Audio::Nama::IO::to_rtnull",
-		  "Audio::Nama::IO::to_soundcard",
-		  "Audio::Nama::IO::to_wav",
-		  "Audio::Nama::Insert",
-		  "Audio::Nama::JackNative",
-		  "Audio::Nama::Lat",
-		  "Audio::Nama::LibEng",
-		  "Audio::Nama::Log",
-		  "Audio::Nama::Mark",
-		  "Audio::Nama::Master",
-		  "Audio::Nama::MidiBus",
-		  "Audio::Nama::MidiEng",
-		  "Audio::Nama::MidiTrack",
-		  "Audio::Nama::MixDownTrack",
-		  "Audio::Nama::Mode",
-		  "Audio::Nama::NetEng",
-		  "Audio::Nama::PostFaderInsert",
-		  "Audio::Nama::PreFaderInsert",
-		  "Audio::Nama::Project",
-		  "Audio::Nama::RtMidiTrack",
-		  "Audio::Nama::RtMidiTrackNullOut",
-		  "Audio::Nama::SendBusCooked",
-		  "Audio::Nama::SendBusRaw",
-		  "Audio::Nama::Sequence",
-		  "Audio::Nama::SimpleTrack",
-		  "Audio::Nama::SlaveTrack",
-		  "Audio::Nama::Spacer",
-		  "Audio::Nama::StatusSnapshot",
-		  "Audio::Nama::StepSize",
-		  "Audio::Nama::SubBus",
-		  "Audio::Nama::Tempo::Bar",
-		  "Audio::Nama::Tempo::Beat",
-		  "Audio::Nama::Tempo::Chunk",
-		  "Audio::Nama::Tempo::Tick",
-		  "Audio::Nama::TempoMark",
-		  "Audio::Nama::Term",
-		  "Audio::Nama::Text",
-		  "Audio::Nama::TimelineAdjustment",
-		  "Audio::Nama::TkTickitBridge",
-		  "Audio::Nama::Track",
-		  "Audio::Nama::TrackComment",
-		  "Audio::Nama::TrackEffect",
-		  "Audio::Nama::TrackIO",
-		  "Audio::Nama::TrackLatency",
-		  "Audio::Nama::TrackRegion",
-		  "Audio::Nama::TrackWaveform",
-		  "Audio::Nama::Util",
-		  "Audio::Nama::VersionTrack",
-		  "Audio::Nama::Wav",
-		  "Audio::Nama::WavModify",
-		  "Audio::Nama::Waveform",
-		  "Audio::Nama::WetTrack"
-	  ]
-  },
-  "license": [
-    "artistic_2"
-  ]
+    "name": "Audio-Nama",
+    "prereqs": {
+        "configure": {
+            "requires": {
+                "Module::Build::Tiny": "0.052"
+            }
+        }
+    },
+    "no_index": {
+        "namespace": ["Audio::Nama"],
+        "package": [
+            "Tickit::Widget::Scroller::Item::Entry",
+            "Tickit::Widget::Scroller::Item::Text"
+        ]
+    },
+    "license": ["artistic_2"]
 }
