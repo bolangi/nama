@@ -8,12 +8,7 @@
         }
     },
     "no_index": {
-        "namespace": ["Audio::Nama"],
-        "package": [
-            "Tickit::Widget::Entry",
-            "Tickit::Widget::Scroller::Item::Entry",
-            "Tickit::Widget::Scroller::Item::Text"
-        ]
+        "directory": ["lib/Audio/Nama"]
     },
     "license": ["artistic_2"]
 }
