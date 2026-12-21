@@ -1,6 +1,6 @@
 Changes to Audio::Nama
 
-2.001 December 21, 2026
+2.002 December 21, 2026
     * Exclude internal and bundled widget packages from CPAN indexing.
 2.000 November 22, 2026
     * configuration dialog on first run
