@@ -29,9 +29,6 @@ sub new {
 		if (my $saved_class = $vals{class}) {
 			croak "Not a mark class: $saved_class" unless $saved_class->isa(__PACKAGE__);
 			$class = $saved_class;
-		} elsif (exists $vals{clip_endpoint}) {
-			# Older project files did not record a mark's class.
-			$class = '::ClipMark';
 		}
 	}
 	my @undeclared = grep { !$class->is_legal_key($_) } keys %vals;
@@ -61,11 +58,7 @@ sub new {
 }
 
 sub set_name ($mark, $name) {
-	# Clip labels live in clip_name; name() adds the index and endpoint.
-	my $field = $mark isa '::ClipMark' ? 'clip_name' : 'name';
-	my $candidate = bless { $mark->%*, $field => $name }, ref $mark;
-	my $new_name = $candidate->name;
-	if (my $existing = $by_name{$new_name}) {
+	if (my $existing = $by_name{$name}) {
 		if ($existing != $mark) {
 			carp "you attempted to assign to name already in use\n";
 			return;
@@ -73,8 +66,8 @@ sub set_name ($mark, $name) {
 	}
 	my $old_name = $mark->name;
 	delete $by_name{$old_name} if defined $old_name;
-	$mark->set($field => $name);
-	$by_name{$new_name} = $mark;
+	$mark->set(name => $name);
+	$by_name{$name} = $mark;
 	::refresh_mark_display();
 }
 
@@ -228,13 +221,12 @@ sub clip_state {
 }
 
 sub register_clip_endpoint (%args) {
-	my $mark = ::ClipMark->new( time => $args{time},
-								name => "clip $args{index} $args{endpoint}", 
-								# will be overridden by ClipMark name() method
-
-								clip_index => $args{index},
-								clip_name     => $args{name},
-								clip_endpoint => $args{endpoint});
+	my $mark = ::ClipMark->new(
+		time => $args{time},
+		name => "$args{name}-$args{endpoint}",
+		clip_index => $args{index},
+		clip_endpoint => $args{endpoint},
+	);
 	notify(join ' ', $mark->name, ($args{endpoint} eq 'start' ? 'started' : 'ended'));
 	return $mark;
 }
@@ -251,10 +243,9 @@ sub start_clip {
 	my ($current_index, $opening_mark) = clip_state();
 	my $ok = eval {
 		$ui->prompt_for_text('Clip name (optional) ? ', sub ($name) {
-            # Empty labels retain the default numbered clip name.
             if (defined $name) {
-                my $track_name = length $name ? $name : 'clip ' . ($current_index + 1);
-                unless (valid_track_name($track_name)) {
+                $name = 'clip-' . ($current_index + 1) . (length $name ? "-$name" : '');
+                unless (valid_track_name($name)) {
                     $ui->prompt_for_text('Clip name (optional) ? ', __SUB__);
                     return;
                 }
@@ -463,13 +454,12 @@ sub time {
 [% qx(cat ./perl_version) %]
 our $VERSION = 1.0;
 our @ISA = '::Mark';
-use ::Object qw( clip_index clip_name clip_endpoint );
+use ::Object qw( clip_index clip_endpoint );
 sub clip_start ($self) { $self->clip_endpoint eq 'start' }
 sub clip_end   ($self) { $self->clip_endpoint eq 'end'   }
-no warnings 'redefine';
-sub name ($self) {
-	join ' ', 'Clip', $self->clip_index,
-		grep { defined and length } ($self->clip_name, $self->clip_endpoint)
+sub clip_name ($self) {
+	my $endpoint = $self->clip_endpoint;
+	$self->name =~ s/-\Q$endpoint\E\z//r
 }
 
 }

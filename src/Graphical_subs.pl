@@ -102,6 +102,8 @@ sub tk_prompt ($message, $default, $on_done = undef) {
 	$dialog->bind('<KeyPress>' => sub { Tk->break });
 	$dialog->bind('<Return>' => sub { $accept->(); Tk->break });
 	$dialog->bind('<Escape>' => sub { $cancel->(); Tk->break });
+	# Handle Escape before the focused widget's class bindings.
+	$entry->bind('<Escape>' => sub { $cancel->(); Tk->break });
 	$dialog->afterIdle(sub {
 		return unless Tk::Exists($dialog);
 		$dialog->grab;
@@ -1604,7 +1606,6 @@ sub refresh_waveform_marks {
 		if ($mark isa '::ClipMark') {
 			$color = $mark->clip_start ? 'green' : 'black';
 			$label = $mark->clip_name;
-			$label = $mark->name unless defined $label and length $label;
 		}
 		# Waveform and cursor use project time, not offset-run engine time.
 		my $x = $time * $pps + $offset{$mark};

@@ -454,7 +454,7 @@ sub terminal_prompt_for_text ($message, $on_done = undef) {
 		my $line = $prompt_entry->text;
 		$answer = $cancelled ? undef : substr($line, $prompt_length);
 		$done = 1;
-		$prompt_entry->bind_keys(Enter => undef, 'C-x' => undef);
+		$prompt_entry->bind_keys(Enter => undef, Escape => undef);
 		$prompt_entry->set_window(undef);
 		$text->{entry} = $entry = $command_entry;
 		$command_entry->set_window($entrywin);

@@ -207,8 +207,7 @@ sub clip_definitions ($track) {
 	my @clips;
 	for my $index (sort { $a <=> $b } keys %starts) {
 		my ($start, $end) = ($starts{$index}, $ends{$index});
-		my $name = "clip $index";
-		$name .= ' ' . $start->clip_name if length($start->clip_name // '');
+		my $name = $start->clip_name;
 		my $endpoint = $end ? $end->time : $length;
 		unless (defined $length and $start->time >= 0
 			and $endpoint > $start->time and $endpoint <= $length) {
