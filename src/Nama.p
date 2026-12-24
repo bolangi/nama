@@ -199,14 +199,11 @@ sub bootstrap_environment {
 	initialize_services();
 }
 sub kill_and_reap {
-	my @pids = @_;
-	map{ my $pid = $_; 
-		 map{ my $signal = $_; 
-			  kill $signal, $pid; 
-			  sleeper(0.2);
-			} (15,9);
-		 waitpid $pid, 1;
-	} @pids;
+    for my $pid (@_) {
+        next unless defined $pid;
+        kill 'TERM', $pid;
+        waitpid $pid, 0;
+    }
 }
 	
 my $cleanup_in_progress;
@@ -238,13 +235,6 @@ sub cleanup_exit {
 
 	remove_riff_header_stubs();
 	trigger_rec_cleanup_hooks() unless $fatal_shutdown;
-	# for each process: 
-	# - SIGINT (1st time)
-	# - allow time to close down
-	# - SIGINT (2nd time)
-	# - allow time to close down
-	# - SIGKILL
-	#project_snapshot(); 
 	::Engine::sync_action('kill_and_reap');
 	exit;
 }
