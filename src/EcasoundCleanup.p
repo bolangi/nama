@@ -183,25 +183,29 @@ sub post_rec_configure {
 sub new_files_were_recorded {
  	return unless my @files = ::ChainSetup::really_recording();
 	logpkg('debug',join $/, "intended recordings:", @files);
-	my @recorded =
-		grep { 	my ($name, $version) = /([^\/]+)_(\d+).wav$/;
-				if (-e ) {
-					if (_get_length($_) > 0) {
-						logpkg('debug',"Non-zero length file: $_");
-						$tn{$name}->set(version => $version) if $tn{$name};
-						$ui->update_version_button($tn{$name}->n, $version);
-					1;
-					}
-					else { unlink $_; 0 }
-				}
-		} @files;
+	my @missing = grep { not -e or _get_length($_) == 0 } @files;
+	for (@missing) { -e and unlink $_ }
+	logpkg('debug',"missing or zero length files: @missing");
+	my %empty = map { $_, 1 } @missing;	
+	my @recorded = grep { not $empty{$_} } @files;
 	if(@recorded){
-		refresh_wav_cache();
+		register_audio_files(@recorded);
 		::notify(join " ", "recorded:", map{ filename($_) } @recorded);
 	}
-	map{ _get_wav_info($_) } @recorded;
 	@recorded 
 } 
+# Register completed project WAVs after recording or import. Callers validate
+# the files first; transport state, track modes and waveforms stay with them.
+sub register_audio_files (@files) {
+	return unless @files;
+	for my $file (@files) {
+		my ($name, $version) = $file =~ /([^\/]+)_(\d+)\.wav$/;
+		$tn{$name}->set(version => $version) if $tn{$name};
+		$ui->update_version_button($tn{$name}->n, $version);
+		_get_wav_info($file);
+	}
+	refresh_wav_cache();
+}
 sub filename {
 	my $path = shift;
 	my(undef, undef, $name) = splitpath($path);
