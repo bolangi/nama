@@ -138,18 +138,6 @@ sub install_entry_item {
 	position_entry_widget();
 }
 
-sub display_fatal_error ($error) {
-	die $error unless $term and $rootwin;
-	# Startup may fail before the UI loop has attached and laid out the widgets.
-	$vbox->set_window($rootwin) unless $vbox->window;
-	$rootwin->flush;
-	install_entry_item();
-	# Shutdown cannot wait for the normal deferred output callback.
-	set_output_sink(sub ($message) { add_scroller_item($message) });
-	notify($error);
-	$rootwin->flush; # Render now; cleanup_exit already flushes the terminal.
-}
-
 sub position_entry_widget {
 	return unless $entry_widget_present;
 

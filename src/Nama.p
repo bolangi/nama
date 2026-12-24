@@ -159,10 +159,7 @@ my $fatal_shutdown;
 sub main {
 	try { run_application() }
 	catch {
-		$fatal_shutdown = 1;
-		my $error = "$_"; # Preserve the original exception if display fails.
-		try { display_fatal_error($error) }
-		catch { print STDERR $error };
+		$fatal_shutdown = "$_";
 		cleanup_exit();
 	};
 }
@@ -231,6 +228,7 @@ sub cleanup_exit {
 
 	# The terminal is restored before the potentially slow engine cleanup.
 	# A second interrupt may now exit immediately.
+	print STDERR $fatal_shutdown if defined $fatal_shutdown;
 	$SIG{INT} = sub { CORE::exit(130) };
 
 	remove_riff_header_stubs();
