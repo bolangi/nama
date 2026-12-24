@@ -1,5 +1,6 @@
 package ::Wav;
 [% qx(cat ./perl_version) %]
+use autodie qw(open opendir);
 our $VERSION = 1.001;
 use ::Globals qw(%bn $config);
 use ::Util qw(join_path);
@@ -116,7 +117,7 @@ sub get_versions {
 sub candidates {
 	my $dir = shift;
 	$dir = path($dir)->realpath->stringify;
-	opendir my $wavdir, $dir or die "cannot open $dir: $!";
+	opendir(my $wavdir, $dir);
 	my @candidates = readdir $wavdir;
 	closedir $wavdir;
 	@candidates = grep{ ! (-s join_path($dir, $_) == 44 ) } @candidates;

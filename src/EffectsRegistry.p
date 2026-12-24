@@ -2,6 +2,7 @@
 
 package ::;
 [% qx(cat ./perl_version) %]
+use autodie qw(open opendir);
 use ::Util qw(round);
 use Path::Tiny qw(path);
 no warnings 'uninitialized';
@@ -70,8 +71,7 @@ sub ladspa_plugin_list {
 	my %seen;
 	for my $dir ( split ':', ladspa_path()){
 		next unless -d $dir;
-		opendir(my $dirh, $dir)
-			or die "can't open directory $dir for read: $!";
+		opendir(my $dirh, $dir);
 		push @plugins,  
 			map{"$dir/$_"} 						# full path
 			grep{ ! $seen{$_} and ++$seen{$_}}  # skip seen plugins
@@ -85,8 +85,7 @@ sub lv2_plugin_list {
 	my %seen;
 	for my $dir ( split ':', lv2_path()){
 		next unless -d $dir;
-		opendir(my $dirh, $dir)
-			or die "can't open directory $dir for read: $!";
+		opendir(my $dirh, $dir);
 		push @plugins,  
 			map{"$dir/$_"} 						# full path
 			grep{ ! $seen{$_} and ++$seen{$_}}  # skip seen plugins

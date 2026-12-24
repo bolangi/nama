@@ -4,6 +4,7 @@ package ::ChainSetup;
 use ::Globals qw($file $config $jack $setup %tn $mode REC PLAY OFF);
 use ::Log qw(logsub logpkg);
 [% qx(cat ./perl_version) %]
+use autodie qw(open opendir);
 our $VERSION = 1.0;
 use Data::Dumper::Concise;
 use Storable qw(dclone);
@@ -688,8 +689,7 @@ sub write_chains {
 					"# audio outputs",
 					join("\n", @output_chains), "";
 	logpkg('debug',"Chain setup:\n",$ecs_file);
-	open(my $fh, ">", $file->chain_setup) 
-		or die("can't open chain setup file ".$file->chain_setup.": $!");
+	open(my $fh, ">", $file->chain_setup);
 	print $fh $ecs_file;
 	close $fh;
 	$chain_setup = $ecs_file;

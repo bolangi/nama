@@ -122,6 +122,7 @@ sub sync_action {
 package ::NetEngine;
 our $VERSION = 1.0;
 [% qx(cat ./perl_version) %]
+use autodie qw(open opendir);
 use ::Log qw(logit);
 use ::Globals qw(%en $config);
 use Carp qw(carp croak);
@@ -162,13 +163,10 @@ sub launch_ecasound_server ($self) {
 		croak "Cannot fork Ecasound: $!" unless defined $pid;
 		if (not $pid) {
 			try {
-				open STDERR, '>', $ecasound_error_log
-					or die "Cannot redirect Ecasound stderr: $!\n";
+				open STDERR, '>', $ecasound_error_log;
 				POSIX::setsid() >= 0 or die "Cannot detach Ecasound: $!\n";
-				open STDIN, '<', '/dev/null'
-					or die "Cannot redirect Ecasound stdin: $!\n";
-				open STDOUT, '>', '/dev/null'
-					or die "Cannot redirect Ecasound stdout: $!\n";
+				open STDIN, '<', '/dev/null';
+				open STDOUT, '>', '/dev/null';
 				exec 'ecasound', '-K', '-C', '--server', "--server-tcp-port=$port"
 					or die "Cannot execute Ecasound: $!\n";
 			}

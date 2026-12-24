@@ -2,6 +2,7 @@
 
 package ::Log;
 [% qx(cat ./perl_version) %]
+use autodie qw(open opendir);
 our $VERSION = 1.1;
 use Exporter;
 use File::Basename qw(basename);
@@ -28,8 +29,7 @@ sub initialize_output () {
 	@pending = ();
 
 	if (defined $ENV{NAMA_LOGFILE}) {
-		open $log_fh, '>>:encoding(UTF-8)', $ENV{NAMA_LOGFILE}
-			or die "Unable to open $ENV{NAMA_LOGFILE}: $!";
+		open $log_fh, '>>:encoding(UTF-8)', $ENV{NAMA_LOGFILE};
 		$log_fh->autoflush(1);
 	}
 }

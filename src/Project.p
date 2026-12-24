@@ -8,6 +8,7 @@ sub hello ($self) { ::notify("hello $self: ", ::Dumper($::project)) }
 {
 package ::;
 [% qx(cat ./perl_version) %]
+use autodie qw(open opendir);
 use Carp;
 use Path::Tiny qw(path);
 
@@ -219,7 +220,7 @@ sub dig_ruins {
 	logpkg('debug', "looking for audio files");
 
 	my $d = this_wav_dir();
-	opendir my $wav, $d or carp "couldn't open directory $d: $!";
+	opendir(my $wav, $d);
 
 	# remove version numbers
 	
