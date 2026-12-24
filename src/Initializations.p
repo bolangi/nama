@@ -275,9 +275,6 @@ sub initialize_services {
 
 	logpkg('debug',sub{"Config data\n".Dumper $config});
 	
-	::MidiEngine->new(name => $config->{midi_engine_name}) if $config->{use_midi}; 
-	initialize_ecasound_engine();
-		
 	logpkg('debug',"reading config file");
 	if ($config->{opts}->{d}){
 		::notify("project_root $config->{opts}->{d} specified on command line\n");
@@ -287,6 +284,9 @@ sub initialize_services {
 		$config->{root_dir} = getcwd();
 		::notify("placing all files in current working directory ($config->{root_dir})\n");
 	}
+
+	::MidiEngine->new(name => $config->{midi_engine_name}) if $config->{use_midi};
+	initialize_ecasound_engine();
 
 	prepare_static_effects_data() unless $config->{opts}->{S};
 	setup_user_customization();	# depends on effect_index() in above
