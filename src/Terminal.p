@@ -362,17 +362,15 @@ sub disable_entry_bindings {
 
 sub suspend
 {
+	# Suspend Nama only. Does not affect ecasound.
+
 	$term->pause;
-	# Suspend the entire foreground job, including any audio-engine children.
-	# Stopping only Nama leaves those children running, so the shell does not
-	# regain control until the terminal sends a second stop signal.
 	kill STOP => 0;
 	$term->resume;
 
-	# Commands run by the shell while Nama is stopped may have changed any part
-	# of the terminal.  Tickit still has the old screen contents in its damage
-	# model, so invalidate the whole window after fg instead of waiting for a
-	# focus or resize event to happen to repaint it.
+	# Invalidate the whole window after fg since terminal
+	# likely has changed the screen
+ 
 	$rootwin->expose;
 }
 
