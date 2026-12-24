@@ -300,24 +300,9 @@ sub parse_ports_list {
 	split "\n",$j;
 }
 
-# connect jack ports via jack-plumbing or jack_connect
+# Connect port lists using Nama's native JACK support.
 
-sub jack_plumbing_conf {
-	join_path( $ENV{HOME} , '.jack-plumbing' )
-}
-
-sub initialize_jack_plumbing_conf {  }
-
-{ my $fh;
-
-my $jack_plumbing_code = sub 
-	{
-		my ($port1, $port2) = @_;
-		my $debug++;
-		my $config_line = '(connect ' . join(' ', map{ quote($_) } $port1, $port2) . ')';
-		say $fh $config_line; # $fh in lexical scope
-		logpkg('debug', $config_line);
-	};
+{
 my $jack_connect_code = sub
 	{
 		my ($port1, $port2) = @_;
@@ -346,28 +331,10 @@ sub connect_jack_ports_list {
 
 	sleeper(0.3); # extra time for ecasound engine to register JACK ports
 
-	if( $config->{use_jack_plumbing} )
-	{
-
-		open($fh, ">", jack_plumbing_conf())
-			or die("can't open ".jack_plumbing_conf()." for write: $!");
-		make_connections($jack_plumbing_code, \@source_tracks, 'in' );
-		make_connections($jack_plumbing_code, \@send_tracks,   'out');
-		close $fh; 
-
-		# run jack-plumbing
-		start_jack_plumbing();
-		sleeper(3); # time for jack-plumbing to launch and poll
-		kill_jack_plumbing();
-	}
-	else 
-	{
-		make_connections($jack_connect_code, \@source_tracks, 'in' );
-		make_connections($jack_connect_code, \@send_tracks,   'out');
-	}
+	make_connections($jack_connect_code, \@source_tracks, 'in' );
+	make_connections($jack_connect_code, \@send_tracks, 'out');
 }
 }
-sub quote { $_[0] =~ /^"/ ? $_[0] : qq("$_[0]")}
 
 sub make_connections {
 	my ($code, $tracks, $direction) = @_;
@@ -403,7 +370,6 @@ sub make_connections {
 				: $line_number % $channels + 1;
 
 		# Native calls receive literal names, including any embedded spaces.
-		# The jack-plumbing writer adds its own quotes.
 		my @ports = ($external_port, $ecasound_port.$index);
 
 			  $code->(
@@ -414,19 +380,6 @@ sub make_connections {
 			$line_number++;
 		};
  	 } @$tracks
-}
-sub kill_jack_plumbing {
-	qx(killall jack-plumbing >/dev/null 2>&1)
-	unless $config->{opts}->{A} or $config->{opts}->{J};
-}
-sub start_jack_plumbing {
-	
-	if ( 	$config->{use_jack_plumbing}				# not disabled in namarc
-			and ! ($config->{opts}->{J} or $config->{opts}->{A})	# we are not testing   
-
-	){ system('jack-plumbing >/dev/null 2>&1 &') == 0 
-			or die "can't run jack-plumbing: $?"
-	}
 }
 sub port_mapping {
 	my $jack_port = shift;
