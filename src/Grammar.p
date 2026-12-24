@@ -596,11 +596,6 @@ sub remove_fade {
 	::notify("removing fade $i from track " .$fade->track ."\n");
 	$fade->remove;
 }
-sub import_audio {
-	my ($track, $path, $frequency) = @_;
-	$track->import_audio($path) or return;
-	$track->set(rw => PLAY);
-}
 sub destroy_current_wav {
 	throw($this_track->name.": must be set to PLAY."), return
 		unless $this_track->candidate_play;

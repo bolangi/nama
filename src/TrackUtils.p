@@ -33,7 +33,7 @@ sub valid_track_name ($name) {
                 || ($text->{user_command} // {})->{$name};
     }
     if ($error) {
-        ::throw('Track name "' . ($name // '') . '" ' . $error . '.');
+       throw('Track name "' . ($name // '') . '" ' . $error . '.');
         return;
     }
     return 1;
@@ -95,16 +95,16 @@ sub add_track_alias_project {
 	if ( -d $dir ){
 		my @wavs = File::Find::Rule->file()->name("$track*.wav")->in($dir);
 		if (@wavs){
-			::notify("Found target WAV files.\n");
+		notify("Found target WAV files.\n");
 			::Waveform::generate_waveforms(@wavs);
 			my @params = (
 				target => $track, 
 				project => $project_name,
 			);
 			add_track( $name, @params );
-		} else { ::throw("$project_name:$track - No WAV files found.  Skipping.\n"), return; }
+		} else {throw("$project_name:$track - No WAV files found.  Skipping.\n"), return; }
 	} else { 
-		::throw("$project_name: project does not exist.  Skipping.\n");
+	throw("$project_name: project does not exist.  Skipping.\n");
 		return;
 	}
 }
@@ -251,3 +251,78 @@ sub this_effect { $this_track and $this_track->op and fxn($this_track->op) }
 sub this_param { $this_track ? $this_track->param : ""}
 sub this_stepsize { $this_track ? $this_track->stepsize : ""}
 sub this_track_name { $this_track ? $this_track->name : "" }
+
+sub import_audio {
+	my ($track, $path, $frequency) = @_;
+	if (user_tracks_present() and not $track->is_user_track) {
+		throw("Cannot import audio to a system track.\nSelect a user track first. No action taken.");
+		return;
+	}
+	$path = path(expand_tilde($path))->absolute->stringify;
+	throw("$path: nonexistent or unreadable file"), return
+		unless -f $path and -r $path;
+	my $name = path($path)->basename(qr/\.[^.]+/);
+	my $message;
+	if ($track->is_user_track){
+		my $version = $track->last + 1;
+		$message = "Import audio file $path to track " . $track->name . " as version $version?";
+	} else {
+		$name =~ s/\s+/-/g;
+		valid_track_name($name) or throw( qq["$name": invalid track name. Add a new track first. No action taken.]), 
+			return;
+		$message = "Import audio file $path to new track $name?";
+	}
+	if ( not prompt_yn($message, 'yes') ) {
+		notify('No action taken.');
+		return;
+	}
+	$track = add_track($name) unless $track->is_user_track;
+	_import_audio($track, $path) or return;
+	$track->set(rw => PLAY);
+}
+
+sub _import_audio {
+	my ($track, $source) = @_;
+
+	my %codec = (
+		u8     => 'pcm_u8',
+		s16_le => 'pcm_s16le',
+		s24_le => 'pcm_s24le',
+		s32_le => 'pcm_s32le',
+		f32_le => 'pcm_f32le',
+		f64_le => 'pcm_f64le',
+	);
+	my ($sample_format) = split ',', $config->{raw_to_disk_format};
+	my $codec = $codec{$sample_format};
+	throw("Unsupported import sample format: $sample_format"), return
+		unless $codec;
+
+	my $version = $track->last + 1;
+	my $destination = join_path(
+	this_wav_dir(), $track->name . "_$version.wav");
+	throw("$destination already exists"), return if -e $destination;
+
+	require File::Temp;
+	my $temporary = File::Temp->new(
+		DIR =>this_wav_dir(), SUFFIX => '.wav', UNLINK => 1);
+
+	notify("Importing $source as $destination");
+	my @command = (
+		'ffmpeg', '-nostdin', '-hide_banner', '-loglevel', 'error',
+		'-y', '-i', $source, '-map', '0:a:0',
+		'-ar', $project->{sample_rate}, '-c:a', $codec,
+		'-f', 'wav', "$temporary",
+	);
+	throw("Audio import failed: $source"), return
+		if system(@command) != 0;
+	throw("Imported WAV is empty: $source"), return
+		unless -s "$temporary";
+
+	rename "$temporary", $destination
+		or do {throw("Cannot save $destination: $!"); return };
+
+	register_audio_files($destination);
+	Waveform::generate_waveforms($destination);
+	return 1;
+}
+
