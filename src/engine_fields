@@ -5,6 +5,7 @@ jack_transport_mode
 events
 socket
 pids
+errors_file # stderr file for the NetECI server
 ecasound
 buffersize
 ready

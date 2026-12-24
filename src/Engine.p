@@ -31,12 +31,8 @@ sub new {
 	$this_engine = $self;
 }
 sub initialize_ecasound ($self) {
- 	my @existing_pids = split " ", qx(pgrep ecasound);
+	$self->{pids} = [];
 	$self->launch_ecasound_server;
-	$self->{pids} = [ 
-		grep{ 	my $pid = $_; ! grep{ $pid == $_ } @existing_pids }	
-		split " ", qx(pgrep ecasound) 
-	];
 }
 sub launch_ecasound_server {}
 
@@ -129,7 +125,9 @@ our $VERSION = 1.0;
 use ::Log qw(logit);
 use ::Globals qw(%en $config);
 use Carp qw(carp croak);
+use Try::Tiny;
 use Errno qw(EINTR);
+use POSIX ();
 use Role::Tiny::With;
 with '::EcasoundRun';
 with '::EcasoundCleanup';
@@ -148,25 +146,38 @@ sub init_ecasound_socket ($self) {
 }
 sub launch_ecasound_server ($self) {
 	my $port = $self->port;
-	
-	# we'll try to communicate with an existing ecasound
-	# process provided:
-	#
-	# started with --server option
-	# --server-tcp-port option matches 
-	
-	my $command = "ecasound -K -C --server --server-tcp-port=$port";
-	my $redirect = ">/dev/null &";
-	my $ps = qx(ps ax);
-	if ( $ps =~ /ecasound/ and $ps =~ /--server/ and ($ps =~ /tcp-port=$port/) )
-	{ 
-		::notify("Found existing Ecasound server on port $port")
+	my $ecasound_error_log = ::join_path(::project_root(), 'ecasound.errors');
+
+	my $existing = grep {
+		/\b ecasound \b/x
+		and /--server(\s|$)/
+		and /--server-tcp-port=$port(\s|$)/
+	} split /\n/, qx(ps -eo args=);
+	if ($existing) {
+		::notify("Found existing Ecasound server on port $port");
 	}
-	else 
-	{ 
-		
+	else {
 		::notify("Starting Ecasound server on port $port");
-		system("$command $redirect") == 0 or carp("system $command failed: $?\n")
+		my $pid = fork;
+		croak "Cannot fork Ecasound: $!" unless defined $pid;
+		if (not $pid) {
+			try {
+				open STDERR, '>', $ecasound_error_log
+					or die "Cannot redirect Ecasound stderr: $!\n";
+				POSIX::setsid() >= 0 or die "Cannot detach Ecasound: $!\n";
+				open STDIN, '<', '/dev/null'
+					or die "Cannot redirect Ecasound stdin: $!\n";
+				open STDOUT, '>', '/dev/null'
+					or die "Cannot redirect Ecasound stdout: $!\n";
+				exec 'ecasound', '-K', '-C', '--server', "--server-tcp-port=$port"
+					or die "Cannot execute Ecasound: $!\n";
+			}
+			catch {
+				print STDERR $_;
+			};
+    	POSIX::_exit(127);
+		}
+		$self->{pids} = [$pid];
 	}
 	sleep 1;
 	$self->init_ecasound_socket();
