@@ -129,7 +129,8 @@ sub generate_mappings_for_shortcuts {
 			$fx_cache->{partial_label_to_full}->{"lv2-$suffix"} = $code;
 		}
 		else {
-		my ($short) = $code =~ /:([-\w]+)/;
+	
+		my ($short) = $code =~ /([-\w]+)$/;
 		if ( $short ) { 
 			if ($fx_cache->{partial_label_to_full}->{$short}) { 
 				my $msg = "name collision: $code\n";
@@ -299,7 +300,7 @@ sub read_in_effects_data {
 		\s+  # spaces
 		(.+?) # name,  any non-greedy
 		\s+     # spaces
-		-(el:[-\w]+),? # ladspa_id maybe followed by comma
+		-(el:[^,\s]+),?  # ladspa_id maybe followed by comma
 		(.*$)        # rest
 	/x;
 	my $lv2_re = qr/
