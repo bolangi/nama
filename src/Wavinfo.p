@@ -71,7 +71,7 @@ sub ecasound_get_info {
 	ecasound_iam("ai-add sndfile,$path"); # use libsndfile to cover all WAV formats
 	ecasound_iam('ao-add null');
 	ecasound_iam('cs-connect');
-	ecasound_iam('ai-select '. $path);
+	ecasound_iam('ai-select sndfile');
 	my $result = ecasound_iam($command);
 	teardown_engine();
 	ecasound_iam("cs-load $old") if $old;
