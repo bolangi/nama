@@ -4,7 +4,6 @@ package ::;
 use Storable 'dclone';
 use Try::Tiny;
 use ::Globals qw(:all);
-use ::Util qw(timer start_event stop_event);
 
 # The $args hashref passed among the subroutines in this file
 # has these fields:
@@ -17,13 +16,12 @@ use ::Util qw(timer start_event stop_event);
 # output_channels - captured before temporarily changing track status to REC
 # orig_volume
 # orig_pan
-# on_complete - optional callback receiving the completed WAV path
 # bus - we are caching a bus
 
 sub cache_track { # launch subparts if conditions are met
 	logsub((caller(0))[3]);
 	my $args = {}; # to pass params to routines involved in caching
-	(my $track, $args->{additional_time}, $args->{on_complete}) = @_;
+	(my $track, $args->{additional_time}) = @_;
 
 	my $bus = $track->is_mixer;
 	my $obj; # track or bus
@@ -69,9 +67,9 @@ sub cache_track { # launch subparts if conditions are met
 	{ 
 		::notify("generated graph");
 		deactivate_vol_pan($args);
-		my $started = cache_engine_run($args);
+		my $rendered = cache_engine_run($args);
 		reactivate_vol_pan($args);
-		unless ($started) {
+		unless ($rendered and complete_caching($args)) {
 			$track->set(rw => $args->{track_rw});
 			$tn{Main}->set(rw => $args->{main_rw});
 			return;
@@ -209,32 +207,18 @@ sub cache_engine_run {
 	::notify($args->{track}->name.": processing time: ". d2($args->{processing_time}). " seconds");
 	::notify("Starting cache operation. Please wait.");
 	
-	# we try to set processing time this way
-	ecasound_iam("cs-set-length $args->{processing_time}"); 
-
-	ecasound_iam("start");
-
-	# ensure that engine stops at completion time
-	$setup->{cache_track_args} = $args;
-	start_event(poll_engine => timer(1, 0.5, \&poll_progress));
-	return 1;
+	return render_audio($args->{processing_time});
 }
 sub complete_caching {
 	logsub((caller(0))[3]);
 	my $args = shift;
 	my @files = grep { $_ eq $args->{output_wav} } new_files_were_recorded();
 	unless (@files) {
-		undef $setup->{cache_track_args};
-		$args->{track}->set(rw => $args->{track_rw});
-		$tn{Main}->set(rw => $args->{main_rw});
 		throw("track cache operation failed!");
 		return;
 	}
 	update_cache_map($args);
 	caching_cleanup($args);
-	# Release the old operation before its callback can start another one.
-	undef $setup->{cache_track_args};
-	$args->{on_complete}->($args->{output_wav}) if $args->{on_complete};
 	return 1;
 }
 sub update_cache_map {
@@ -308,43 +292,6 @@ sub caching_cleanup {
 		$ui->global_version_buttons(); # recreate
 		$ui->refresh();
 }
-sub poll_progress {
-	my $args = $setup->{cache_track_args} or return;
-	::terminal_print(".");
-	my $status = ecasound_iam('engine-status'); 
-	my $here   = ecasound_iam("getpos");
-	update_clock_display();
-	logpkg('debug', "engine time:   ". d2($here));
-	logpkg('debug', "engine status:  $status");
-
-	return unless 
-		   $status =~ /finished|error|stopped/ 
-		or $here > $args->{processing_time};
-
-	ecasound_iam("stop") if $status eq "running";
-	ecasound_iam("cs-disconnect"); # close and flush the output before encoding
-	if ($status =~ /error|stopped/) {
-		stop_event('poll_engine');
-		$ui->reset_engine_mode_color_display();
-		undef $setup->{cache_track_args};
-		$args->{track}->set(rw => $args->{track_rw});
-		$tn{Main}->set(rw => $args->{main_rw});
-		throw("Cache rendering did not finish; skipping encoding.");
-		return;
-	}
-
-	::notify("Done.");
-	logpkg('debug', engine_status(current_position()));
-	stop_polling_cache_progress($args);
-}
-sub stop_polling_cache_progress {
-	my $args = shift;
-	stop_event('poll_engine');
-	$ui->reset_engine_mode_color_display();
-	complete_caching($args);
-
-}
-
 sub uncache_track { 
 	my $track = shift;
 	local $this_track;

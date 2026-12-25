@@ -114,7 +114,13 @@ sub engines { values %by_name }
 
 sub sync_action {
 	my ($method, @args) = @_;
-	$_->$method(@args) for engines()
+	my @engines = engines();
+	# Start companion engines before the audio render blocks this call.
+	@engines = sort {
+		($a->name eq $::config->{ecasound_engine_name})
+			<=> ($b->name eq $::config->{ecasound_engine_name})
+	} @engines if $method eq 'start' and ::mixing_only();
+	$_->$method(@args) for @engines;
 }
 }
 
@@ -331,8 +337,9 @@ sub ecasound_iam{
 		if $result[0] and not $cmd =~ /register/ and not $cmd =~ /int-cmd-list/; 
 	my $errmsg = $self->{audio_ecasound}->errmsg();
 	if( $errmsg ){
-		::throw("Ecasound error: $errmsg") if $errmsg =~ /in engine-status/;
+		::throw("Ecasound error: $errmsg") if $cmd eq 'run' or $errmsg =~ /in engine-status/;
 		$self->{audio_ecasound}->errmsg(''); 
+		return if $cmd eq 'run';
 	}
 	"@result";
 }

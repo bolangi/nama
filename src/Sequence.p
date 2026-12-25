@@ -296,7 +296,7 @@ sub write_clips {
 		throw('No clip output tracks. Use separate-clips or join-clips first.');
 		return;
 	}
-	if ($this_engine->started or $setup->{cache_track_args}) {
+	if ($this_engine->started) {
 		throw('Stop the transport before rendering clips.');
 		return;
 	}
@@ -312,22 +312,14 @@ sub write_clips {
 	my $message = "Render clip tracks: " . join(', ', @names) . "?";
 	$message .= " Encode as: " . join(', ', @formats) . '.' if @formats;
 	return unless prompt_yn($message, 'no');
-	return render_next_clip(\@names, $encoders);
-}
-
-# Each completion starts at most one more render on the same Ecasound engine.
-sub render_next_clip ($names, $encoders) {
-	unless (@$names) {
-		notify('Finished rendering clips.');
-		return 1;
-	}
-	my $name = shift @$names;
-	my $track = $tn{$name};
-	return cache_track($track, 0, sub ($wav) {
+	for my $name (@names) {
+		my $track = $tn{$name};
+		my $wav = cache_track($track, 0) or return;
 		my $basename = $name . '_' . $track->playback_version;
 		return unless encode_audio_file($wav, $basename, $encoders);
-		render_next_clip($names, $encoders);
-	});
+	}
+	notify('Finished rendering clips.');
+	return 1;
 }
 
 1

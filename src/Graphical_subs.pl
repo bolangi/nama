@@ -3,19 +3,19 @@
 use Path::Tiny qw(path);
 
 sub tk_start_clip {
-	start_clip() unless $gui->{prompt_dialog} or $setup->{cache_track_args};
+	# disable clip-start hotkey while dialog box open
+	start_clip() unless $gui->{prompt_dialog};
 	Tk->break;
 }
 
 sub tk_end_clip {
-	end_clip() unless $gui->{prompt_dialog} or $setup->{cache_track_args};
+	end_clip() unless $gui->{prompt_dialog};
 	Tk->break;
 }
 
 # Share clip commands and their confirmation prompts with the terminal UI.
 sub tk_clip_action ($action) {
 	return if $gui->{prompt_dialog};
-	throw('Wait for clip rendering to finish.'), return if $setup->{cache_track_args};
 	if ($action eq 'write') {
 		return write_clips();
 	}

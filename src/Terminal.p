@@ -481,7 +481,7 @@ sub terminal_prompt_yn ($message, $default, $on_done = undef) {
 			Enter => 'key_enter_line',
 		);
 		add_scroller_item("$message $choices ".($answer ? 'y' : 'n'));
-		show_prompt();
+		show_prompt() if $on_done;
 		$command_entry->take_focus;
 		$on_done->($answer) if $on_done;
 	};

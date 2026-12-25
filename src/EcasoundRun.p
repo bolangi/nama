@@ -11,6 +11,16 @@ sub start {
 
 	return if $self->running();
 	cancel_previous_start($self);
+	if (mixing_only()) {
+		my $length = ($setup->{runtime_limit} // $setup->{audio_length})
+			+ ($setup->{extra_run_time} // 0);
+		my $rendered = render_audio($length);
+		disable_length_timer();
+		stop_transport();
+		rec_cleanup() if $rendered;
+		set_position(0);
+		return $rendered;
+	}
 	::notify("Starting at ". current_position()) unless $quiet;
 	schedule_wraparound();
 	my $was_muted = defined $tn{Main}->old_vol_level;
@@ -34,12 +44,11 @@ sub start {
 		}
 	}));
 
-	# limit engine run time if we are in mixdown or edit mode, 
+	# limit engine run time in edit mode,
 	# or if requested by user, set timer to specified time
 	# defaulting to the result of cs-get-length
 	limit_processing_time( ($setup->{runtime_limit} || $setup->{audio_length}) + $setup->{extra_run_time}) 
-		if mixing_only() 
-		or edit_mode() 
+		if edit_mode()
 		or defined $setup->{runtime_limit};
 		# TODO and live processing
 	$ui->set_engine_mode_color_display();
@@ -91,6 +100,19 @@ sub mixing_only {
 		$am_mixing++ if /Mixdown/;
 	}
 	$i == 1 and $am_mixing
+}
+
+# Ecasound's run command waits for completion. Disconnect before inspecting
+# or encoding the WAV so its header and buffered audio have been flushed.
+sub render_audio ($length) {
+	ecasound_iam("cs-set-length $length");
+	my $result = ecasound_iam('run');
+	my $status = ecasound_iam('engine-status') // 'unknown';
+	ecasound_iam('cs-disconnect');
+	throw("Audio rendering did not finish (engine status: $status)."), return
+		unless defined $result and $result eq ''
+			and $status =~ /finished|not ready/;
+	return 1;
 }
 
 sub sync_transport_position { }

@@ -104,6 +104,7 @@ sub process_cache_graph ($graph) { 1 }
 sub deactivate_vol_pan ($args) { }
 sub reactivate_vol_pan ($args) { }
 sub cache_engine_run ($args) { $cache_args=$args }
+sub complete_caching ($args) { 1 }
 package ChannelTestTrack {
  sub name { 'piano' }
  sub is_mixer { 0 }
