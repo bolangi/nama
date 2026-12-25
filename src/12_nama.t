@@ -132,7 +132,7 @@ my $yaml = q(---
     select_output: select,1,4
     modifiers:
     full_path: test_dir/sax_1.wav
-  ecs_string: -i:playat,5,select,1,4,test_dir/sax_1.wav
+  ecs_string: -i:playat,5,select,1,4,sndfile,test_dir/sax_1.wav
 -
   class: from_loop
   args:
@@ -914,13 +914,13 @@ my @cases = (
 		name => 'full WAV overlapping offset start',
 		track => { playat => '0.0' },
 		window => [5, 9],
-		device_id => 'select,5,4,/tmp/offset-test.wav',
+		device_id => 'select,5,4,sndfile,/tmp/offset-test.wav',
 	},
 	{
 		name => 'full WAV beginning after offset start',
 		track => { playat => '6.0' },
 		window => [5, 9],
-		device_id => 'playat,1,select,0,3,/tmp/offset-test.wav',
+		device_id => 'playat,1,select,0,3,sndfile,/tmp/offset-test.wav',
 	},
 	{
 		name => 'region overlapping offset start',
@@ -928,7 +928,7 @@ my @cases = (
 			playat => '0.0', region_start => '5.0', region_end => '15.0',
 		},
 		window => [4, 8],
-		device_id => 'select,9,4,/tmp/offset-test.wav',
+		device_id => 'select,9,4,sndfile,/tmp/offset-test.wav',
 	},
 	{
 		name => 'region beginning after offset start',
@@ -936,7 +936,7 @@ my @cases = (
 			playat => '6.0', region_start => '5.0', region_end => '15.0',
 		},
 		window => [5, 9],
-		device_id => 'playat,1,select,5,3,/tmp/offset-test.wav',
+		device_id => 'playat,1,select,5,3,sndfile,/tmp/offset-test.wav',
 	},
 	{
 		name => 'region ending before offset start',
@@ -950,7 +950,7 @@ my @cases = (
 		name => 'track playat delay crossing offset start',
 		track => { playat => '8.0' },
 		window => [5, 12],
-		device_id => 'playat,3,select,0,4,/tmp/offset-test.wav',
+		device_id => 'playat,3,select,0,4,sndfile,/tmp/offset-test.wav',
 	},
 );
 

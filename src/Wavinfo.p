@@ -64,12 +64,11 @@ sub ecasound_get_info {
 
 	local $config->{category} = 'ECI_WAVINFO';
 
-	$path = qq("$path");
 	my $old = ecasound_iam('cs-selected');
 	teardown_engine();
 	ecasound_iam('cs-add gl');
 	ecasound_iam('c-add g');
-	ecasound_iam('ai-add ' . $path);
+	ecasound_iam("ai-add sndfile,$path"); # use libsndfile to cover all WAV formats
 	ecasound_iam('ao-add null');
 	ecasound_iam('cs-connect');
 	ecasound_iam('ai-select '. $path);

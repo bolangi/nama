@@ -381,6 +381,7 @@ sub device_id ($self) {
 	push @modifiers, $self->playat_output if $self->playat_output;
 	push @modifiers, $self->select_output if $self->select_output;
 	push @modifiers, split " ", $self->modifiers if $self->modifiers;
+	push @modifiers, 'sndfile'; # use libsndfile to cover all WAV formats
 	push @modifiers, $self->full_path;
 	join(q[,],@modifiers);
 }
