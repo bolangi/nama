@@ -60,21 +60,49 @@ Install the audio tools, Perl build tools, and available Perl dependencies:
 2. Install Ecasound and Midish
 ------------------------------
 
-Install Ecasound, its C interface library, and Midish:
+Install Ecasound and, if you need MIDI capabilities, Midish.
 
 For Fedora 43:
 
     sudo dnf install \
         https://download.copr.fedorainfracloud.org/results/ycollet/audinux/fedora-43-x86_64/09692330-ecasound/ecasound-2.9.3-1.fc43.x86_64.rpm \
-        https://download.copr.fedorainfracloud.org/results/ycollet/audinux/fedora-43-x86_64/09692330-ecasound/libecasoundc-2.9.3-1.fc43.x86_64.rpm \
         https://download.copr.fedorainfracloud.org/results/ycollet/audinux/fedora-43-x86_64/10081788-midish/midish-1.4.1-1.fc43.x86_64.rpm
 
 For Fedora 44:
 
+https://github.com/audinux/fedora-spec/issues/104
+https://github.com/audinux/fedora-spec/issues/105
+
+The commands below identify the affected builds. When corrected
+packages become available, these URLs will need updating.
+
     sudo dnf install \
         https://copr-be.cloud.fedoraproject.org/results/ycollet/audinux/fedora-44-x86_64/10211402-ecasound/ecasound-2.9.3-1.fc44.x86_64.rpm \
-        https://copr-be.cloud.fedoraproject.org/results/ycollet/audinux/fedora-44-x86_64/10211402-ecasound/libecasoundc-2.9.3-1.fc44.x86_64.rpm \
         https://copr-be.cloud.fedoraproject.org/results/ycollet/audinux/fedora-44-x86_64/10217269-midish/midish-1.4.1-1.fc44.x86_64.rpm
+
+Workarounds:
+* You can compile ecasound from source
+* You can install the ecasound rpm bypassing dependency checking
+   1. Download the rpm
+      curl -fLO https://copr-be.cloud.fedoraproject.org/results/ycollet/audinux/fedora-44-x86_64/10211402-ecasound/ecasound-2.9.3-1.fc44.x86_64.rpm
+   2. Install runtime dependencies
+      sudo dnf install \
+         alsa-lib \
+         audiofile \
+         jack-audio-connection-kit \
+         liblo \
+         liboil \
+         libsamplerate \
+         libsndfile \
+         ncurses-libs \
+         readline \
+         glibc \
+         libgcc \
+         libstdc++
+   3. Install the rpm
+      sudo rpm -i --nodeps ecasound-2.9.3-1.fc44.x86_64.rpm
+
+* You can compile midish from source
 
 3. Install Nama
 ---------------
