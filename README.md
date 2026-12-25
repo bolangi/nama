@@ -9,8 +9,8 @@ for common tasks.
 It is suitable for multitrack recording, effects-processing,
 editing, mixing, and other audio tasks.  Nama uses Ecasound,
 developed by Kai Vehmanen, for audio processing. Nama hosts
-LADSPA and LV2 plugins, Ecasound effects and controllers. It
-runs with either JACK and ALSA.
+LADSPA and LV2 plugins, as well as Ecasound's built-in
+effects and controllers. It runs with either JACK and ALSA.
 
 With a few keystrokes you can extract or join desired
 portions of a longer audio file.
@@ -26,8 +26,8 @@ be rendered as wav, ogg, mp3, aac, flac, etc.
 
 Nama has a full-featured command interpreter with TAB
 completion, keyword help and command history. It provides
-key bindings for repositioning the playback head, adjusting
-mark positions and tweaking effect parameters.
+key bindings for rapidly repositioning the playback head,
+adjusting mark positions and tweaking effect parameters.
  
 The help system provides searchable access to documentation
 for all Nama commands and shortcuts, and for LADSPA, LV2 and
