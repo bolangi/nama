@@ -118,11 +118,11 @@ sub connect_transport {
 	logsub((caller(0))[3]);
 	remove_riff_header_stubs();
 	register_other_ports(); # we won't see Nama ports since Nama hasn't started
+	setup_fades();
 	load_ecs($file->chain_setup) or ::throw("failed to load chain setup"), return;
 	$this_engine->valid_setup()
 		or throw("Invalid chain setup, engine not ready."),return;
 	find_op_offsets(); 
-	setup_fades();
 	apply_ops();
 	ecasound_iam('cs-connect');
 	unless (ecasound_iam('cs-connected')) {
