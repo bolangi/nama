@@ -654,32 +654,3 @@ accidental change in mark, region or version settings.
 I<list-edits> will label the edits by index and time.
 
 I<end-edit-mode> will restore normal playback mode
-
-
-=head1 REMOTE CONTROL
-
-You can send commands to Nama from a remote process, and
-retrieve the result. Understand that this code opens a
-remote execution hole.
-
-In F<.namarc> you need something like:
-
-      remote_control_port: 57000
-
-Then Nama will set up a listener for remote commands.
-
-The usual return value will be a single newline.
-
-However, if you send an 'eval' command followed by perl
-code, the return value will be the result of the perl code
-executed with a newline appended. If the result is a list,
-the items will be joined by spaces into a single string.
-
-For example, if you send this string:
-
-      eval $this_track->name
-
-The return value will be the name of the current track.
-
-If the result is an object or data structure, it will be
-returned in a serialized form. 
