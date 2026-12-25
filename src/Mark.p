@@ -22,6 +22,12 @@ sub initialize {
 	@::marks_data = (); # for save/restore
 	::refresh_mark_display();
 }
+sub next_fade_id($track_name) {
+	$project->{mark_sequence_counter} //= '0000';
+	my $name = join '_', $track_name, 'fade', $project->{mark_sequence_counter}++;
+	exists $by_name{$name} ? next_fade_id($track_name) : $name;
+}
+
 sub new {
 	my $class = shift;	
 	my %vals = @_;

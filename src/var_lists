@@ -36,6 +36,7 @@
 	$project->{sample_rate}
 	$project->{waveform}
 	$project->{clip_tracks}
+	$project->{mark_sequence_counter}
 	@project_effect_chain_data
 	$fx->{id_counter}
 	$setup->{loop_endpoints}
