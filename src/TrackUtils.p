@@ -322,7 +322,7 @@ sub _import_audio {
 		or do {throw("Cannot save $destination: $!"); return };
 
 	register_audio_files($destination);
-	Waveform::generate_waveforms($destination);
+	::Waveform::generate_waveforms($destination);
 	return 1;
 }
 
