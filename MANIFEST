@@ -25,7 +25,6 @@ t/11_mark.t
 t/12_nama.t
 t/13_fade_envelope.t
 t/14_timeline_adjustment.t
-t/17_waveform_marks.t
 t/19_start_clip_name.t
 t/20_track_names.t
 t/26_jack_connect.t
