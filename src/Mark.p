@@ -251,7 +251,11 @@ sub start_clip {
 	stop_transport();
 	set_timeline_position($time);
 	my ($current_index, $opening_mark) = clip_state();
-	$ui->prompt_for_text('Clip name (optional) ? ', sub ($name) {
+	my $default_name = 'clip-' . ($current_index + 1) ;
+	$ui->prompt_for_text(
+		"Enter optional name for $default_name\n".
+		"Hit Enter to accept, Escape to cancel", 
+		sub ($name) {
 
 		# Choices: name<Enter> (use name), <Enter> (use default name), <Escape> (undefined name)
 
@@ -263,7 +267,7 @@ sub start_clip {
 			# prepare to define clip start
 
 			if (defined $name) {
-				$name = 'clip-' . ($current_index + 1) . (length $name ? "-$name" : '');
+				$name = $default_name . (length $name ? "-$name" : '');
 				unless (valid_track_name($name)) {
 
 					# suppress clip start/end keys
