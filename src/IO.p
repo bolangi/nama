@@ -516,6 +516,7 @@ our $VERSION = 1.0;
 our @ISA = '::IO';
 sub ecs_extra { join ' ', $_[0]->rec_route, $_[0]->mono_to_stereo }
 sub device_id { $config->{devices}->{$config->{alsa_capture_device}}->{ecasound_id} }
+sub _format_template { $config->{devices}->{$config->{alsa_capture_device}}{input_format} }
 sub input_channel { $_[0]->source_id }
 sub rec_route {
 	no warnings qw(uninitialized);
@@ -533,6 +534,7 @@ package ::IO::to_alsa_soundcard_device;
 our $VERSION = 1.0;
 our @ISA = '::IO';
 sub device_id { $config->{devices}->{$config->{alsa_playback_device}}{ecasound_id} }
+sub _format_template { $config->{devices}->{$config->{alsa_playback_device}}{output_format} }
 sub ecs_extra {route($_[0]->output_channels,$_[0]->output_channel) }
 sub output_channel { $_[0]->send_id }
 sub route2 {

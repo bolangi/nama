@@ -145,10 +145,14 @@ my $yaml = q(---
   ecs_string: -o:loop,sax_out
 -
   class: to_alsa_soundcard_device
-  ecs_string: -o:alsa,default
+  args:
+    output_channels: 2
+  ecs_string: -f:s16_le,2,48000 -o:alsa,default
 -
   class: from_alsa_soundcard_device
-  ecs_string: -i:alsa,default
+  args:
+    source_channels: 2
+  ecs_string: -f:s16_le,2,48000 -i:alsa,default
 -
   class: from_soundcard
   args:
@@ -587,12 +591,12 @@ ok( $io isa '::IO', 'IO base class object');
 
 $io = ::IO::to_alsa_soundcard_device->new(track => 'sax'); 
 
-is($io->ecs_string, '-o:alsa,default', 'IO to_alsa_soundcard_device 1');
+is($io->ecs_string, '-f:s16_le,2,48000 -o:alsa,default', 'IO to_alsa_soundcard_device 1');
 is($io->ecs_extra,  ' -chorder:0,0,0,0,1', 'IO to_alsa_soundcard_device 2');
 
 $io = ::IO::to_soundcard->new(track => 'sax'); 
 
-is($io->ecs_string, '-o:alsa,default', 'IO to_soundcard 1');
+is($io->ecs_string, '-f:s16_le,2,48000 -o:alsa,default', 'IO to_soundcard 1');
 is($io->ecs_extra, ' -chorder:0,0,0,0,1', 'IO to_soundcard 2');
 
 force_jack();
@@ -629,7 +633,7 @@ nama_cmd('3; nosend; gen');
 $expected_setup_lines = <<EXPECTED;
 
 -a:1 -i:loop,Main_in
--a:3,R3 -i:alsa,default
+-a:3,R3 -f:s16_le,2,48000 -i:alsa,default
 
 # post-input processing
 
@@ -638,7 +642,7 @@ $expected_setup_lines = <<EXPECTED;
 
 # audio outputs
 
--a:1 -o:alsa,default
+-a:1 -f:s16_le,2,48000 -o:alsa,default
 -a:3 -o:loop,Main_in
 -a:R3 -f:s16_le,1,48000 -o:/tmp/nama-test/test/.wav/sax_1.wav
 EXPECTED
@@ -690,7 +694,7 @@ force_alsa(); nama_cmd('gen');
 $expected_setup_lines = <<EXPECTED;
 
 -a:1 -i:loop,Main_in
--a:3 -i:alsa,default
+-a:3 -f:s16_le,2,48000 -i:alsa,default
 
 # post-input processing
 
@@ -698,7 +702,7 @@ $expected_setup_lines = <<EXPECTED;
 
 # audio outputs
 
--a:1 -o:alsa,default
+-a:1 -f:s16_le,2,48000 -o:alsa,default
 -a:3 -o:loop,Main_in
 
 EXPECTED
@@ -709,7 +713,7 @@ nama_cmd('Main; send 5;gen');
 $expected_setup_lines = <<EXPECTED;
 
 -a:1 -i:loop,Main_in
--a:3 -i:alsa,default
+-a:3 -f:s16_le,2,48000 -i:alsa,default
 
 # post-input processing
 
@@ -721,7 +725,7 @@ $expected_setup_lines = <<EXPECTED;
 
 # audio outputs
 
--a:1 -o:alsa,default
+-a:1 -f:s16_le,2,48000 -o:alsa,default
 -a:3 -o:loop,Main_in
 EXPECTED
 
@@ -766,7 +770,7 @@ $tn{Horns}->set(group => 'Main');
 $expected_setup_lines = <<EXPECTED;
 
 -a:1 -i:loop,Main_in
--a:3 -i:alsa,default
+-a:3 -f:s16_le,2,48000 -i:alsa,default
 -a:4 -i:loop,sax_out
 
 # post-input processing
@@ -775,7 +779,7 @@ $expected_setup_lines = <<EXPECTED;
 
 # audio outputs
 
--a:1 -o:alsa,default
+-a:1 -f:s16_le,2,48000 -o:alsa,default
 -a:3 -o:loop,sax_out
 -a:4 -o:loop,Main_in
 EXPECTED
@@ -1226,7 +1230,7 @@ $expected_setup_lines = <<EXPECTED;
 
 -a:1,5 -i:loop,mic_out
 -a:1,6 -i:loop,guitar_out
--a:3,4 -i:alsa,default
+-a:3,4 -f:s16_le,2,48000 -i:alsa,default
 
 # post-input processing
 
@@ -1240,7 +1244,7 @@ $expected_setup_lines = <<EXPECTED;
 
 # audio outputs
 
--a:1,5,6 -o:alsa,default
+-a:1,5,6 -f:s16_le,2,48000 -o:alsa,default
 -a:3 -o:loop,mic_out
 -a:4 -o:loop,guitar_out
 EXPECTED
@@ -1314,7 +1318,7 @@ $expected_setup_lines = <<EXPECTED;
 # audio inputs
 
 -a:1 -i:loop,Main_in
--a:3,4,5,6 -i:alsa,default
+-a:3,4,5,6 -f:s16_le,2,48000 -i:alsa,default
 
 # post-input processing
 
@@ -1330,7 +1334,7 @@ $expected_setup_lines = <<EXPECTED;
 
 # audio outputs
 
--a:1,5,6 -o:alsa,default
+-a:1,5,6 -f:s16_le,2,48000 -o:alsa,default
 -a:3,4 -o:loop,Main_in
 EXPECTED
 check_setup('Send Bus, Raw - ALSA');
@@ -1425,7 +1429,7 @@ $expected_setup_lines = <<EXPECTED;
 # audio inputs
 
 -a:1 -i:loop,Main_in
--a:3,4 -i:alsa,default
+-a:3,4 -f:s16_le,2,48000 -i:alsa,default
 -a:J3,5 -i:loop,sax_insert_post
 
 # post-input processing
@@ -1439,7 +1443,7 @@ $expected_setup_lines = <<EXPECTED;
 
 # audio outputs
 
--a:1,J3 -o:alsa,default
+-a:1,J3 -f:s16_le,2,48000 -o:alsa,default
 -a:3 -o:loop,sax_insert_post
 -a:4,5 -o:loop,Main_in
 EXPECTED
@@ -1457,7 +1461,7 @@ $expected_setup_lines = <<EXPECTED;
 
 -a:1 -i:loop,Main_in
 -a:3 -i:loop,sax_insert_pre
--a:4,5,6 -i:alsa,default
+-a:4,5,6 -f:s16_le,2,48000 -i:alsa,default
 
 # post-input processing
 
@@ -1471,7 +1475,7 @@ $expected_setup_lines = <<EXPECTED;
 
 # audio outputs
 
--a:1,6 -o:alsa,default
+-a:1,6 -f:s16_le,2,48000 -o:alsa,default
 -a:3 -o:loop,Main_in
 -a:4,5 -o:loop,sax_insert_pre
 EXPECTED

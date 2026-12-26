@@ -6,7 +6,7 @@
 
 # audio inputs
 
--a:3 -i:alsa,default
+-a:3 -f:s16_le,2,48000 -i:alsa,default
 -a:4,5,6,7 -i:loop,pre1_out
 -a:8,9 -i:loop,pre2_out
 
@@ -28,4 +28,4 @@
 
 -a:3 -o:loop,pre1_out
 -a:4 -o:loop,pre2_out
--a:5,6,7,8,9 -o:alsa,default
+-a:5,6,7,8,9 -f:s16_le,2,48000 -o:alsa,default
