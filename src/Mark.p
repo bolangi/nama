@@ -242,38 +242,55 @@ our $clip_prompt_active;
 sub start_clip {
 	return if $clip_prompt_active;
 	return if ::ChainSetup::really_recording();
+
+	# suppress clip start/end keys while registering clip endpoints
+
 	$clip_prompt_active = 1;
+
 	my $time = current_timeline_position();
 	stop_transport();
 	set_timeline_position($time);
 	my ($current_index, $opening_mark) = clip_state();
-	my $ok = eval {
-		$ui->prompt_for_text('Clip name (optional) ? ', sub ($name) {
-            if (defined $name) {
-                $name = 'clip-' . ($current_index + 1) . (length $name ? "-$name" : '');
-                unless (valid_track_name($name)) {
-                    $ui->prompt_for_text('Clip name (optional) ? ', __SUB__);
-                    return;
-                }
-            }
+	$ui->prompt_for_text('Clip name (optional) ? ', sub ($name) {
+
+		# Choices: name<Enter> (use name), <Enter> (use default name), <Escape> (undefined name)
+
+			# now we either have a name, or are going to exit
+			# so enable clip start/end keys
+
 			$clip_prompt_active = 0;
+
+			# prepare to define clip start
+
 			if (defined $name) {
+				$name = 'clip-' . ($current_index + 1) . (length $name ? "-$name" : '');
+				unless (valid_track_name($name)) {
+
+					# suppress clip start/end keys
+					$clip_prompt_active = 1;
+
+					# ask again
+					$ui->prompt_for_text('Clip name (optional) ? ', __SUB__);
+
+					return;
+				}
+
+				# end previous clip if still open
+
 				end_clip($time) if defined $opening_mark;
+
+				# start new clip
+
 				register_clip_endpoint(
 					time => $time,
 					index => $current_index + 1,
 					name => $name,
 					endpoint => 'start',
 				);
+
+				start_transport();
 			}
-			start_transport();
-		});
-		1;
-	};
-	unless ($ok) {
-		$clip_prompt_active = 0;
-		die $@;
-	}
+	});
 }
 
 sub end_clip ($time = undef) {
