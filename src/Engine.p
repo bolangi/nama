@@ -134,6 +134,7 @@ use ::Globals qw(%en $config);
 use Carp qw(carp croak);
 use Try::Tiny;
 use Errno qw(EINTR);
+use IO::Async::Stream;
 use POSIX ();
 use Role::Tiny::With;
 with '::EcasoundRun';
@@ -153,7 +154,6 @@ sub init_ecasound_socket ($self) {
 }
 sub launch_ecasound_server ($self) {
 	my $port = $self->port;
-	my $ecasound_error_log = ::join_path(::project_root(), 'ecasound.errors');
 
 	my $existing = grep {
 		/\b ecasound \b/x
@@ -165,11 +165,15 @@ sub launch_ecasound_server ($self) {
 	}
 	else {
 		::notify("Starting Ecasound server on port $port");
+		pipe(my $stderr_reader, my $stderr_writer)
+			or croak "Cannot create Ecasound stderr pipe: $!";
 		my $pid = fork;
 		croak "Cannot fork Ecasound: $!" unless defined $pid;
 		if (not $pid) {
 			try {
-				open STDERR, '>', $ecasound_error_log;
+				close $stderr_reader;
+				open STDERR, '>&', $stderr_writer;
+				close $stderr_writer;
 				POSIX::setsid() >= 0 or die "Cannot detach Ecasound: $!\n";
 				open STDIN, '<', '/dev/null';
 				open STDOUT, '>', '/dev/null';
@@ -182,6 +186,19 @@ sub launch_ecasound_server ($self) {
     	POSIX::_exit(127);
 		}
 		$self->{pids} = [$pid];
+		close $stderr_writer;
+		# Use Nama's output path for both the terminal and optional logging.
+		$::text->{loop}->add(IO::Async::Stream->new(
+			read_handle => $stderr_reader,
+			on_read => sub ($stream, $buffer, $eof) {
+				while ($$buffer =~ s/\A([^\n]*\n)//) {
+					::terminal_warn($1);
+				}
+				::terminal_warn($$buffer) if $eof and length $$buffer;
+				$$buffer = '' if $eof;
+				return 0;
+			},
+		));
 	}
 	sleep 1;
 	$self->init_ecasound_socket();
