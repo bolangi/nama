@@ -254,8 +254,7 @@ sub start_clip {
 	my ($current_index, $opening_mark) = clip_state();
 	my $default_name = 'clip-' . ($current_index + 1) ;
 	$ui->prompt_for_text(
-		"Enter optional name for $default_name\n".
-		"Hit Enter to accept, Escape to cancel", 
+		"Optional name for $default_name. Hit Enter, or Escape to cancel.", 
 		sub ($name) {
 
 		# Choices: name<Enter> (use name), <Enter> (use default name), <Escape> (undefined name)
