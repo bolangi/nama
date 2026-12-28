@@ -232,6 +232,7 @@ sub register_clip_endpoint (%args) {
 		name => "$args{name}-$args{endpoint}",
 		clip_index => $args{index},
 		clip_endpoint => $args{endpoint},
+		track_name => $args{track_name},
 	);
 	notify(join ' ', $mark->name, ($args{endpoint} eq 'start' ? 'started' : 'ended'));
 	return $mark;
@@ -290,6 +291,7 @@ sub start_clip {
 					index => $current_index + 1,
 					name => $name,
 					endpoint => 'start',
+					track_name => $this_track->name,
 				);
 
 				start_transport();
@@ -481,15 +483,15 @@ sub time {
 [% qx(cat ./perl_version) %]
 our $VERSION = 1.0;
 our @ISA = '::Mark';
-use ::Object qw( clip_index clip_endpoint );
+use ::Object qw( clip_index clip_endpoint track_name );
 sub clip_start ($self) { $self->clip_endpoint eq 'start' }
 sub clip_end   ($self) { $self->clip_endpoint eq 'end'   }
 sub clip_name ($self) {
 	my $endpoint = $self->clip_endpoint;
 	$self->name =~ s/-\Q$endpoint\E\z//r
 }
-
-}
+sub track ($self) { $::tn{$self->trackname} }
+} # end package
 
 { package ::TempoMark;
 
